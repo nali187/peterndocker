@@ -1,19 +1,18 @@
 services:
-   grafana:
-    image: grafana/grafana
+  grafana:
+    image: grafana/grafana:latest
     container_name: grafana
     restart: unless-stopped
     networks:
-      - monitoring
-      - cloudflared-net 
+      - homelab
     environment:
-      - GF_SECURITY_ADMIN_USER=${grafana_admin}
-      - GF_SECURITY_ADMIN_PASSWORD=${grafana_password}  #change the password
-      - GF_INSTALL_PLUGINS=
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
     ports:
-      - '3000:3000'
+      - "3000:3000"
     volumes:
       - /srv/docker/grafana/data:/var/lib/grafana
- 
-volumes:
-  grafana_data:
+
+networks:
+  homelab:
+    external: true
