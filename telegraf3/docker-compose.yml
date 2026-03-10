@@ -2,6 +2,8 @@ services:
   telegraf:
     image: telegraf:1.36.3
     container_name: telegraf3
+    networks:
+      - homelab
     volumes:
       - /srv/docker/telegraf3/telegraf.conf:/etc/telegraf/telegraf.conf
     restart: unless-stopped
