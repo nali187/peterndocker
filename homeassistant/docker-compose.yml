@@ -4,7 +4,8 @@ services:
     image: ghcr.io/home-assistant/home-assistant:stable
     restart: unless-stopped
     privileged: true
-    network_mode: host
+    networks:
+      - homelab
     volumes:
       - /srv/docker/homeassistant/config:/config
       - /etc/localtime:/etc/localtime:ro
