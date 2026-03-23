@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto
+    restart: unless-stopped
+
+    ports:
+      - "1883:1883"
+
+    volumes:
+      - /srv/docker/mosquitto/config:/mosquitto/config
+      - /srv/docker/mosquitto/data:/mosquitto/data
+      - /srv/docker/mosquitto/log:/mosquitto/log
+
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
