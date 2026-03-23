@@ -6,16 +6,15 @@ services:
     privileged: true
     networks:
       - homelab
+    ports:
+      - "8123:8123"
     volumes:
       - /srv/docker/homeassistant/config:/config
       - /etc/localtime:/etc/localtime:ro
       - /run/dbus:/run/dbus:ro
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
     environment:
       - TZ=Europe/Vienna
-      
-  networks:
-    homelab:
-      external: true
+
+networks:
+  homelab:
+    external: true
