@@ -14,3 +14,7 @@ services:
       - 1.1.1.1
     environment:
       - TZ=Europe/Vienna
+      
+  networks:
+    homelab:
+      external: true
