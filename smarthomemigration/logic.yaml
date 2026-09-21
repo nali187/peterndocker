@@ -1,0 +1,1326 @@
+# Logik + Parameter aus Automation Next (NEXTos-Export)
+# GENERIERT - gegen reale Anlage verifizieren. Werte = Startwerte aus Export.
+
+config:
+  # Zentrale, global nachbesserbare Parameter. Gelten fuer ALLE Taster.
+  langdruck_schwelle_ms: 300   # Grenze kurz/lang; im Original 300/500/600, hier vereinheitlicht
+
+  # Watchdog: Wago-DO-Module verlangen Schreibzyklus < 500ms, sonst Fault-State.
+  # NEXT schreibt alle 100ms (pollinterval). Node-RED muss dieses Intervall einhalten.
+  modbus_write_watchdog_ms: 500
+  modbus_write_intervall_empfohlen_ms: 100
+  # OFFEN (Hardware-Check, nicht aus Export lesbar): Fault-State-Verhalten der Wago-
+  # Klemmen bei Watchdog-Timeout (Ausgaenge halten vs. Aus). Vor Cutover pruefen
+  # (WAGO-IO-Check oder Testabschaltung).
+
+taster:
+  - name: Ba H links
+    raum: "Bad [BA]"
+    events:
+      lang_stop: { aktion: licht_dim_stop, ziel: "BA Dimlight group Licht Decke, LED Stripes Bade/Dusche" }
+      lang_2: { aktion: licht_dunkler, ziel: "BA Dimlight group Licht Decke, LED Stripes Bade/Dusche" }
+      lang_1: { aktion: licht_heller, ziel: "BA Dimlight group Licht Decke, LED Stripes Bade/Dusche" }
+      kurz_1:
+        - aktion: sequenz
+          ziel: BA Impulsesequence
+          effekt: ["Szene BA Licht 1", "Szene BA Licht 2"]
+      kurz_2:
+        - { aktion: szene, ziel: BA Licht 2 }
+        - { aktion: szene, ziel: BA Licht 1 }
+        - aktion: sequenz
+          ziel: BA Impulsesequence
+          effekt: ["Szene BA Licht 1", "Szene BA Licht 2"]
+        - { aktion: audio, ziel: Zone 4 off }
+  - name: Ba H rechts
+    raum: "Bad [BA]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 4 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 4 Voume - }
+      kurz_2: { aktion: audio, ziel: Zone 4 off }
+      kurz_1: { aktion: audio, ziel: Zone 4 Source + }
+  - name: Ba S links
+    raum: "Bad [BA]"
+    events:
+      druck_1: { aktion: licht_ein, ziel: BA Licht Spiegel links }
+      druck_2: { aktion: licht_aus, ziel: BA Licht Spiegel links }
+  - name: Ba S rechts
+    raum: "Bad [BA]"
+    events:
+      druck_1: { aktion: licht_ein, ziel: BA Licht Spiegel rechts }
+      druck_2: { aktion: licht_aus, ziel: BA Licht Spiegel rechts }
+  - name: BÜg 1 links
+    raum: "Bügelraum [BÜg]"
+    events:
+      druck_1: { aktion: licht_ein, ziel: BÜg Dimlight }
+      druck_2: { aktion: licht_aus, ziel: BÜg Dimlight }
+  - name: BÜg 1 rechts
+    raum: "Bügelraum [BÜg]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 2 Volume +  }
+      lang_2: { aktion: audio, ziel: Zone 2 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 2 off }
+      kurz_1: { aktion: audio, ziel: Zone 2 Source + }
+  - name: BÜr 1 links
+    raum: "Büro [BÜr]"
+    events:
+      druck_1: { aktion: licht_ein, ziel: BÜr Dimlight }
+      druck_2: { aktion: licht_aus, ziel: BÜr Dimlight }
+  - name: BÜr 1 rechts
+    raum: "Büro [BÜr]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 3 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 3 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 3 off }
+      kurz_1: { aktion: audio, ziel: Zone 3 Source + }
+  - name: EZ 1L-M links
+    raum: "Esszimmer [EZ]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: EZ Raff SW Tür }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: EZ Raff SW Tür }
+      lang_stop: { aktion: raffstore_stop, ziel: EZ Raff SW Tür }
+      kurz_1: { aktion: raffstore_auf, ziel: EZ Raff SW Tür }
+      kurz_2: { aktion: raffstore_ab, ziel: EZ Raff SW Tür }
+  - name: EZ 1L-M rechts
+    raum: "Esszimmer [EZ]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: EZ Raff SW }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: EZ Raff SW }
+      lang_stop: { aktion: raffstore_stop, ziel: EZ Raff SW }
+      kurz_1: { aktion: raffstore_auf, ziel: EZ Raff SW }
+      kurz_2: { aktion: raffstore_ab, ziel: EZ Raff SW }
+  - name: EZ 1L-O links
+    raum: "Esszimmer [EZ]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: KÜ Raff NW }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: KÜ Raff NW }
+      lang_stop: { aktion: raffstore_stop, ziel: KÜ Raff NW }
+      kurz_1: { aktion: raffstore_auf, ziel: KÜ Raff NW }
+      kurz_2: { aktion: raffstore_ab, ziel: KÜ Raff NW }
+  - name: EZ 1L-O rechts
+    raum: "Esszimmer [EZ]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: KÜ Raff SW }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: KÜ Raff SW }
+      lang_stop: { aktion: raffstore_stop, ziel: KÜ Raff SW }
+      kurz_1: { aktion: raffstore_auf, ziel: KÜ Raff SW }
+      kurz_2: { aktion: raffstore_ab, ziel: KÜ Raff SW }
+  - name: EZ 1L-U links
+    raum: "Esszimmer [EZ]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: EZ Raff SO }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: EZ Raff SO }
+      lang_stop: { aktion: raffstore_stop, ziel: EZ Raff SO }
+      kurz_1: { aktion: raffstore_auf, ziel: EZ Raff SO }
+      kurz_2: { aktion: raffstore_ab, ziel: EZ Raff SO }
+  - name: EZ 1L-U rechts
+    raum: "Esszimmer [EZ]"
+    events:
+      kurz_1: { aktion: raffstore_auf, ziel: WZ Raff S }
+      kurz_2: { aktion: raffstore_ab, ziel: WZ Raff S }
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: WZ Raff S }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: WZ Raff S }
+      lang_stop: { aktion: raffstore_stop, ziel: WZ Raff S }
+  - name: EZ 1R-M links
+    raum: "Esszimmer [EZ]"
+    events:
+      kurz_1: { aktion: licht_szene_ein, ziel: EZ Licht Decke }
+      kurz_2: { aktion: licht_aus, ziel: EZ Licht Decke }
+      lang_stop: { aktion: licht_dim_stop, ziel: EZ Licht Decke }
+      lang_2: { aktion: licht_dunkler, ziel: EZ Licht Decke }
+      lang_1: { aktion: licht_heller, ziel: EZ Licht Decke }
+  - name: EZ 1R-M rechts
+    raum: "Esszimmer [EZ]"
+    events:
+      kurz_1: { aktion: licht_szene_ein, ziel: EZ LED Stripes Decke }
+      kurz_2: { aktion: licht_aus, ziel: EZ LED Stripes Decke }
+      lang_1: { aktion: licht_heller, ziel: EZ LED Stripes Decke }
+      lang_2: { aktion: licht_dunkler, ziel: EZ LED Stripes Decke }
+      lang_stop: { aktion: licht_dim_stop, ziel: EZ LED Stripes Decke }
+  - name: EZ 1R-O links
+    raum: "Esszimmer [EZ]"
+    events:
+      kurz_1: { aktion: licht_ein, ziel: KÜ Licht Decke }
+      kurz_2: { aktion: licht_aus, ziel: KÜ Licht Decke }
+  - name: EZ 1R-O rechts
+    raum: "Esszimmer [EZ]"
+    events:
+      kurz_1: { aktion: licht_szene_ein, ziel: KÜ LED Stripes Decke }
+      kurz_2: { aktion: licht_aus, ziel: KÜ LED Stripes Decke }
+      lang_stop: { aktion: licht_dim_stop, ziel: KÜ LED Stripes Decke }
+      lang_2: { aktion: licht_dunkler, ziel: KÜ LED Stripes Decke }
+      lang_1: { aktion: licht_heller, ziel: KÜ LED Stripes Decke }
+  - name: EZ 1R-U links
+    raum: "Esszimmer [EZ]"
+    events:
+      kurz_1: { aktion: licht_ein, ziel: WZ Decke }
+      kurz_2: { aktion: licht_aus, ziel: WZ Decke }
+  - name: EZ 1R-U rechts
+    raum: "Esszimmer [EZ]"
+    events:
+      lang_stop: { aktion: licht_dim_stop, ziel: WZ Dimlight group Indirekt Fernsehen }
+      lang_2: { aktion: licht_dunkler, ziel: WZ Dimlight group Indirekt Fernsehen }
+      lang_1: { aktion: licht_heller, ziel: WZ Dimlight group Indirekt Fernsehen }
+      kurz_1: { aktion: licht_szene_ein, ziel: WZ Dimlight group Indirekt Fernsehen }
+      kurz_2: { aktion: licht_aus, ziel: WZ Dimlight group Indirekt Fernsehen }
+  - name: EZ 2T links
+    raum: "Esszimmer [EZ]"
+    events:
+      kurz_1:
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+      kurz_2:
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - { aktion: licht_aus, ziel: "WZ/EZ Dimlight group Licht Decke WZ/EZ, Stripes KÜ" }
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - { aktion: szene, ziel: WZ Licht Lesen }
+        - { aktion: szene, ziel: WZ Licht TV }
+  - name: EZ 2T rechts
+    raum: "Esszimmer [EZ]"
+    events:
+      kurz_1:
+        - aktion: sequenz
+          ziel: "[A] Esszimmer Sequenz Taster"
+          effekt: ["[A] Esszimmer Dimlight ein", "[A] Esszimmer Dimlight aus nach 180s"]
+      kurz_2:
+        - { aktion: licht_aus, ziel: "[A] Esszimmer Dimlight" }
+        - aktion: sequenz
+          ziel: "[A] Esszimmer Sequenz Taster"
+          effekt: ["[A] Esszimmer Dimlight ein", "[A] Esszimmer Dimlight aus nach 180s"]
+        - aktion: sequenz
+          ziel: "[A] Esszimmer Sequenz Bewegung"
+          effekt: ["[A] Esszimmer Dimlight ein", "[A] Esszimmer Dimlight aus nach 180s"]
+  - name: EZ 3B-L links
+    raum: "Esszimmer [EZ]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: EZ Raff SO }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: EZ Raff SO }
+      lang_stop: { aktion: raffstore_stop, ziel: EZ Raff SO }
+      kurz_1: { aktion: raffstore_auf, ziel: EZ Raff SO }
+      kurz_2: { aktion: raffstore_ab, ziel: EZ Raff SO }
+  - name: EZ 3B-L rechts
+    raum: "Esszimmer [EZ]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: EZ Raff SW }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: EZ Raff SW }
+      lang_stop: { aktion: raffstore_stop, ziel: EZ Raff SW }
+      kurz_1: { aktion: raffstore_auf, ziel: EZ Raff SW }
+      kurz_2: { aktion: raffstore_ab, ziel: EZ Raff SW }
+  - name: EZ 3B-R links
+    raum: "Esszimmer [EZ]"
+    events:
+      kurz_1:
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+      kurz_2:
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - { aktion: licht_aus, ziel: "WZ/EZ Dimlight group Licht Decke WZ/EZ, Stripes KÜ" }
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - { aktion: szene, ziel: WZ Licht Lesen }
+        - { aktion: szene, ziel: WZ Licht TV }
+  - name: EZ 3B-R rechts
+    raum: "Esszimmer [EZ]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 1 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 1 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 1 off }
+      kurz_1: { aktion: audio, ziel: Zone 1 Source + }
+  - name: GA Hi-O links
+    raum: "Garage [GA]"
+    events:
+      druck_2:
+        - { aktion: licht_aus, ziel: Ga Hauptlicht }
+        - aktion: sequenz
+          ziel: GA Sequenz Hauptlicht
+          effekt: ["Ga Hauptlicht ein", "Ga Hauptlicht aus nach 600s"]
+      lang_1: { aktion: licht_ein, ziel: Ga Hauptlicht }
+      kurz_1:
+        - aktion: sequenz
+          ziel: GA Sequenz Hauptlicht
+          effekt: ["Ga Hauptlicht ein", "Ga Hauptlicht aus nach 600s"]
+  - name: GA Hi-O rechts
+    raum: "Garage [GA]"
+    events:
+      druck_2:
+        - { aktion: licht_aus, ziel: GA Gehlicht }
+        - aktion: sequenz
+          ziel: GA Sequenz Gehlicht
+          effekt: ["GA Gehlicht ein", "GA Gehlicht aus nach 600s"]
+      kurz_1:
+        - aktion: sequenz
+          ziel: GA Sequenz Gehlicht
+          effekt: ["GA Gehlicht ein", "GA Gehlicht aus nach 600s"]
+      lang_1: { aktion: licht_ein, ziel: GA Gehlicht }
+  - name: GA Hi-U links
+    raum: "Garage [GA]"
+    events:
+      druck_2:
+        - aktion: sequenz
+          ziel: Ost Sequenz
+          effekt: ["[A] Ost Dimlight ein", "[A] Ost Dimlight aus nach 600s"]
+        - { aktion: licht_aus, ziel: "[A] Ost Dimlight" }
+      kurz_1:
+        - aktion: sequenz
+          ziel: Ost Sequenz
+          effekt: ["[A] Ost Dimlight ein", "[A] Ost Dimlight aus nach 600s"]
+  - name: GA Hi-U rechts
+    raum: "Garage [GA]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 8 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 8 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 8 off }
+      kurz_1: { aktion: audio, ziel: Zone 8 Source + }
+  - name: GA PA-O links
+    raum: "Garage [GA]"
+    events:
+      druck_2:
+        - { aktion: licht_aus, ziel: Ga Hauptlicht }
+        - aktion: sequenz
+          ziel: GA Sequenz Hauptlicht
+          effekt: ["Ga Hauptlicht ein", "Ga Hauptlicht aus nach 600s"]
+      lang_1: { aktion: licht_ein, ziel: Ga Hauptlicht }
+      kurz_1:
+        - aktion: sequenz
+          ziel: GA Sequenz Hauptlicht
+          effekt: ["Ga Hauptlicht ein", "Ga Hauptlicht aus nach 600s"]
+  - name: GA PA-O rechts
+    raum: "Garage [GA]"
+    events:
+      druck_2:
+        - { aktion: licht_aus, ziel: GA Gehlicht }
+        - aktion: sequenz
+          ziel: GA Sequenz Gehlicht
+          effekt: ["GA Gehlicht ein", "GA Gehlicht aus nach 600s"]
+      kurz_1:
+        - aktion: sequenz
+          ziel: GA Sequenz Gehlicht
+          effekt: ["GA Gehlicht ein", "GA Gehlicht aus nach 600s"]
+      lang_1: { aktion: licht_ein, ziel: GA Gehlicht }
+  - name: GA PA-U links
+    raum: "Garage [GA]"
+    events:
+  - name: GA PA-U rechts
+    raum: "Garage [GA]"
+    events:
+      lang_2: { aktion: audio, ziel: Zone 8 Volume - }
+      lang_1: { aktion: audio, ziel: Zone 8 Volume + }
+      kurz_2: { aktion: audio, ziel: Zone 8 off }
+      kurz_1: { aktion: audio, ziel: Zone 8 Source + }
+  - name: GA Vo-O links
+    raum: "Garage [GA]"
+    events:
+      lang_1: { aktion: licht_ein, ziel: Ga Hauptlicht }
+      kurz_1:
+        - aktion: sequenz
+          ziel: GA Sequenz Hauptlicht
+          effekt: ["Ga Hauptlicht ein", "Ga Hauptlicht aus nach 600s"]
+      kurz_2:
+        - { aktion: licht_aus, ziel: Ga Hauptlicht }
+        - aktion: sequenz
+          ziel: GA Sequenz Hauptlicht
+          effekt: ["Ga Hauptlicht ein", "Ga Hauptlicht aus nach 600s"]
+      lang_2: { aktion: intern, ziel: Virtueller Schalter Alles aus }
+  - name: GA Vo-O rechts
+    raum: "Garage [GA]"
+    events:
+      druck_2:
+        - { aktion: licht_aus, ziel: GA Gehlicht }
+        - aktion: sequenz
+          ziel: GA Sequenz Gehlicht
+          effekt: ["GA Gehlicht ein", "GA Gehlicht aus nach 600s"]
+      kurz_1:
+        - aktion: sequenz
+          ziel: GA Sequenz Gehlicht
+          effekt: ["GA Gehlicht ein", "GA Gehlicht aus nach 600s"]
+      lang_1: { aktion: licht_ein, ziel: GA Gehlicht }
+  - name: GA Vo-U links
+    raum: "Garage [GA]"
+    events:
+      kurz_1:
+        - aktion: sequenz
+          ziel: "[A] Tor Sequenz Taster"
+          effekt: ["[A] Tor Dimlight ein", "[A] Tor Dimlight aus nach 600s"]
+      kurz_2:
+        - { aktion: licht_aus, ziel: "[A] Tor Dimlight" }
+        - aktion: sequenz
+          ziel: "[A] Tor Sequenz Taster"
+          effekt: ["[A] Tor Dimlight ein", "[A] Tor Dimlight aus nach 600s"]
+        - aktion: sequenz
+          ziel: "[A] Tor Sequenz Bewegung"
+          effekt: ["[A] Tor Dimlight ein", "[A] Tor Dimlight aus nach 180s"]
+  - name: GA Vo-U rechts
+    raum: "Garage [GA]"
+    events:
+      lang_2: { aktion: audio, ziel: Zone 8 Volume - }
+      lang_1: { aktion: audio, ziel: Zone 8 Volume + }
+      kurz_2: { aktion: audio, ziel: Zone 8 off }
+      kurz_1: { aktion: audio, ziel: Zone 8 Source + }
+  - name: K1-B links
+    raum: "Kinderzimmer 1 [K1]"
+    events:
+      lang_1: { aktion: licht_heller, ziel: K1 Licht Decke }
+      lang_2: { aktion: licht_dunkler, ziel: K1 Licht Decke }
+      lang_stop: { aktion: licht_dim_stop, ziel: K1 Licht Decke }
+      kurz_1:
+        - aktion: sequenz
+          ziel: K1 Impulsesequence
+          effekt: ["K1 Licht Decke dimm-schritt"]
+      kurz_2:
+        - aktion: sequenz
+          ziel: K1 Impulsesequence
+          effekt: ["K1 Licht Decke dimm-schritt"]
+        - { aktion: licht_aus, ziel: K1 Licht Decke }
+  - name: K1-B rechts
+    raum: "Kinderzimmer 1 [K1]"
+    events:
+      kurz_1:
+        - { aktion: raffstore_auf, ziel: K1 Raff SO }
+        - { aktion: raffstore_auf, ziel: K1 Raff SW }
+      kurz_2:
+        - { aktion: raffstore_ab, ziel: K1 Raff SO }
+        - { aktion: raffstore_ab, ziel: K1 Raff SW }
+      lang_1:
+        - { aktion: raffstore_lamelle_auf, ziel: K1 Raff SO }
+        - { aktion: raffstore_lamelle_auf, ziel: K1 Raff SW }
+      lang_2:
+        - { aktion: raffstore_lamelle_ab, ziel: K1 Raff SO }
+        - { aktion: raffstore_lamelle_ab, ziel: K1 Raff SW }
+      lang_stop:
+        - { aktion: raffstore_stop, ziel: K1 Raff SO }
+        - { aktion: raffstore_stop, ziel: K1 Raff SW }
+  - name: K1-H links
+    raum: "Kinderzimmer 1 [K1]"
+    events:
+      lang_1: { aktion: licht_heller, ziel: K1 Licht Decke }
+      lang_2: { aktion: licht_dunkler, ziel: K1 Licht Decke }
+      lang_stop: { aktion: licht_dim_stop, ziel: K1 Licht Decke }
+      kurz_1:
+        - aktion: sequenz
+          ziel: K1 Impulsesequence
+          effekt: ["K1 Licht Decke dimm-schritt"]
+      kurz_2:
+        - aktion: sequenz
+          ziel: K1 Impulsesequence
+          effekt: ["K1 Licht Decke dimm-schritt"]
+        - { aktion: licht_aus, ziel: K1 Licht Decke }
+  - name: K1-H rechts
+    raum: "Kinderzimmer 1 [K1]"
+    events:
+      kurz_1:
+        - { aktion: raffstore_auf, ziel: K1 Raff SO }
+        - { aktion: raffstore_auf, ziel: K1 Raff SW }
+      kurz_2:
+        - { aktion: raffstore_ab, ziel: K1 Raff SO }
+        - { aktion: raffstore_ab, ziel: K1 Raff SW }
+      lang_1:
+        - { aktion: raffstore_lamelle_auf, ziel: K1 Raff SO }
+        - { aktion: raffstore_lamelle_auf, ziel: K1 Raff SW }
+      lang_2:
+        - { aktion: raffstore_lamelle_ab, ziel: K1 Raff SO }
+        - { aktion: raffstore_lamelle_ab, ziel: K1 Raff SW }
+      lang_stop:
+        - { aktion: raffstore_stop, ziel: K1 Raff SO }
+        - { aktion: raffstore_stop, ziel: K1 Raff SW }
+  - name: K2 B links
+    raum: "Kinderzimmer 2 [K2]"
+    events:
+      kurz_2:
+        - { aktion: licht_aus, ziel: K2 Dimlight }
+        - aktion: sequenz
+          ziel: K2 Impulsesequence
+          effekt: ["K2 Dimlight dimm-schritt"]
+      lang_1: { aktion: licht_heller, ziel: K2 Dimlight }
+      lang_2: { aktion: licht_dunkler, ziel: K2 Dimlight }
+      lang_stop: { aktion: licht_dim_stop, ziel: K2 Dimlight }
+      kurz_1:
+        - aktion: sequenz
+          ziel: K2 Impulsesequence
+          effekt: ["K2 Dimlight dimm-schritt"]
+  - name: K2 B rechts
+    raum: "Kinderzimmer 2 [K2]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: K2 Raff S }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: K2 Raff S }
+      lang_stop: { aktion: raffstore_stop, ziel: K2 Raff S }
+      kurz_1: { aktion: raffstore_auf, ziel: K2 Raff S }
+      kurz_2: { aktion: raffstore_ab, ziel: K2 Raff S }
+  - name: K2 H links
+    raum: "Kinderzimmer 2 [K2]"
+    events:
+      lang_1: { aktion: licht_heller, ziel: K2 Dimlight }
+      lang_2: { aktion: licht_dunkler, ziel: K2 Dimlight }
+      lang_stop: { aktion: licht_dim_stop, ziel: K2 Dimlight }
+      kurz_2:
+        - { aktion: licht_aus, ziel: K2 Dimlight }
+        - aktion: sequenz
+          ziel: K2 Impulsesequence
+          effekt: ["K2 Dimlight dimm-schritt"]
+      kurz_1:
+        - aktion: sequenz
+          ziel: K2 Impulsesequence
+          effekt: ["K2 Dimlight dimm-schritt"]
+  - name: K2 H rechts
+    raum: "Kinderzimmer 2 [K2]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: K2 Raff S }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: K2 Raff S }
+      lang_stop: { aktion: raffstore_stop, ziel: K2 Raff S }
+      kurz_1: { aktion: raffstore_auf, ziel: K2 Raff S }
+      kurz_2: { aktion: raffstore_ab, ziel: K2 Raff S }
+  - name: Kü 1S links
+    raum: "Küche [KÜ]"
+    events:
+      kurz_1: { aktion: licht_szene_ein, ziel: KÜ Dimlight group }
+      kurz_2: { aktion: licht_aus, ziel: KÜ Dimlight group }
+  - name: Kü 1S rechts
+    raum: "Küche [KÜ]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 1 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 1 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 1 off }
+      kurz_1: { aktion: audio, ziel: Zone 1 Source + }
+  - name: Kü 2F-L links
+    raum: "Küche [KÜ]"
+    events:
+      druck_1: { aktion: licht_ein, ziel: KÜ Spot Decke }
+      druck_2: { aktion: licht_aus, ziel: KÜ Spot Decke }
+  - name: Kü 2F-L rechts
+    raum: "Küche [KÜ]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 1 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 1 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 1 off }
+      kurz_1: { aktion: audio, ziel: Zone 1 Source + }
+  - name: Kü 2F-R links
+    raum: "Küche [KÜ]"
+    events:
+      kurz_1: { aktion: raffstore_auf, ziel: KÜ Raff SW }
+      kurz_2: { aktion: raffstore_ab, ziel: KÜ Raff SW }
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: KÜ Raff SW }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: KÜ Raff SW }
+      lang_stop: { aktion: raffstore_stop, ziel: KÜ Raff SW }
+  - name: Kü 2F-R rechts
+    raum: "Küche [KÜ]"
+    events:
+      kurz_1: { aktion: raffstore_auf, ziel: KÜ Raff NW }
+      kurz_2: { aktion: raffstore_ab, ziel: KÜ Raff NW }
+      lang_stop: { aktion: raffstore_stop, ziel: KÜ Raff NW }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: KÜ Raff NW }
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: KÜ Raff NW }
+  - name: Kü 3I links
+    raum: "Küche [KÜ]"
+    events:
+      kurz_1: { aktion: licht_szene_ein, ziel: KÜ Dimlight group }
+      kurz_2: { aktion: licht_aus, ziel: KÜ Dimlight group }
+  - name: Kü 3I rechts
+    raum: "Küche [KÜ]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 1 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 1 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 1 off }
+      kurz_1: { aktion: audio, ziel: Zone 1 Source + }
+  - name: PA BA-L links
+    raum: "Partyraum [PA]"
+    events:
+      druck_2:
+        - { aktion: licht_aus, ziel: PA Light Decke }
+        - aktion: sequenz
+          ziel: Sequence
+          effekt: ["PA Light Decke ein", "PA Light Decke aus nach 420s"]
+      lang_1: { aktion: licht_ein, ziel: PA Light Decke }
+      kurz_1:
+        - aktion: sequenz
+          ziel: Sequence
+          effekt: ["PA Light Decke ein", "PA Light Decke aus nach 420s"]
+  - name: PA BA-R links
+    raum: "Partyraum [PA]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 6 Source + }
+      lang_2: { aktion: audio, ziel: Zone 6 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 6 off }
+      kurz_1: { aktion: audio, ziel: Zone 6 Source + }
+  - name: PA BA-R rechts
+    raum: "Partyraum [PA]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: PA Raff }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: PA Raff }
+      lang_stop: { aktion: raffstore_stop, ziel: PA Raff }
+      kurz_1: { aktion: raffstore_auf, ziel: PA Raff }
+      kurz_2: { aktion: raffstore_ab, ziel: PA Raff }
+  - name: PA GA-O links
+    raum: "Partyraum [PA]"
+    events:
+      lang_1: { aktion: licht_ein, ziel: PA Light Decke }
+      kurz_1:
+        - aktion: sequenz
+          ziel: Sequence
+          effekt: ["PA Light Decke ein", "PA Light Decke aus nach 420s"]
+      lang_2: { aktion: intern, ziel: Virtueller Schalter Alles aus }
+      kurz_2:
+        - { aktion: licht_aus, ziel: PA Light Decke }
+        - aktion: sequenz
+          ziel: Sequence
+          effekt: ["PA Light Decke ein", "PA Light Decke aus nach 420s"]
+  - name: PA GA-U links
+    raum: "Partyraum [PA]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 6 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 6 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 6 off }
+      kurz_1: { aktion: audio, ziel: Zone 6 Source + }
+  - name: PA GA-U rechts
+    raum: "Partyraum [PA]"
+    events:
+      kurz_1: { aktion: raffstore_auf, ziel: PA Raff }
+      kurz_2: { aktion: raffstore_ab, ziel: PA Raff }
+      lang_stop: { aktion: raffstore_stop, ziel: PA Raff }
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: PA Raff }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: PA Raff }
+  - name: PA VR-O links
+    raum: "Partyraum [PA]"
+    events:
+      druck_2:
+        - { aktion: licht_aus, ziel: PA Light Decke }
+        - aktion: sequenz
+          ziel: Sequence
+          effekt: ["PA Light Decke ein", "PA Light Decke aus nach 420s"]
+      lang_1: { aktion: licht_ein, ziel: PA Light Decke }
+      kurz_1:
+        - aktion: sequenz
+          ziel: Sequence
+          effekt: ["PA Light Decke ein", "PA Light Decke aus nach 420s"]
+  - name: PA VR-U links
+    raum: "Partyraum [PA]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 6 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 6 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 6 off }
+      kurz_1: { aktion: audio, ziel: Zone 6 Source + }
+  - name: PA VR-U rechts
+    raum: "Partyraum [PA]"
+    events:
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: PA Raff }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: PA Raff }
+      lang_stop: { aktion: raffstore_stop, ziel: PA Raff }
+      kurz_1: { aktion: raffstore_auf, ziel: PA Raff }
+      kurz_2: { aktion: raffstore_ab, ziel: PA Raff }
+  - name: SZ H1 links
+    raum: "Schlafzimmer [SZ]"
+    events:
+      lang_1: { aktion: licht_heller, ziel: "SZ Dimlight group LED Bett, LED Komode, Licht Decke" }
+      lang_2: { aktion: licht_dunkler, ziel: "SZ Dimlight group LED Bett, LED Komode, Licht Decke" }
+      lang_stop: { aktion: licht_dim_stop, ziel: "SZ Dimlight group LED Bett, LED Komode, Licht Decke" }
+      kurz_1:
+        - aktion: sequenz
+          ziel: SZ Impulsesequence
+          effekt: ["Szene SZ Licht 1", "Szene SZ Licht 2"]
+      kurz_2:
+        - aktion: sequenz
+          ziel: SZ Impulsesequence
+          effekt: ["Szene SZ Licht 1", "Szene SZ Licht 2"]
+        - { aktion: szene, ziel: SZ Licht 1 }
+        - { aktion: szene, ziel: SZ Licht 2 }
+  - name: SZ H2 links
+    raum: "Schlafzimmer [SZ]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 5 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 5 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 5 off }
+      kurz_1: { aktion: audio, ziel: Zone 5 Source + }
+  - name: SZ H2 rechts
+    raum: "Schlafzimmer [SZ]"
+    events:
+      kurz_1: { aktion: raffstore_auf, ziel: SZ Raff SO }
+      kurz_2: { aktion: raffstore_ab, ziel: SZ Raff SO }
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: SZ Raff SO }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: SZ Raff SO }
+      lang_stop: { aktion: raffstore_stop, ziel: SZ Raff SO }
+  - name: SZ L1 links
+    raum: "Schlafzimmer [SZ]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 5 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 5 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 5 off }
+      kurz_1: { aktion: audio, ziel: Zone 5 Source + }
+  - name: SZ L1 rechts
+    raum: "Schlafzimmer [SZ]"
+    events:
+      kurz_2: { aktion: raffstore_ab, ziel: SZ Raff SO }
+      kurz_1: { aktion: raffstore_auf, ziel: SZ Raff SO }
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: SZ Raff SO }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: SZ Raff SO }
+      lang_stop: { aktion: raffstore_stop, ziel: SZ Raff SO }
+  - name: SZ L2 links
+    raum: "Schlafzimmer [SZ]"
+    events:
+      kurz_2: { aktion: licht_aus, ziel: SZ Licht Bett links }
+      kurz_1: { aktion: licht_ein, ziel: SZ Licht Bett links }
+      lang_2: { aktion: licht_aus, ziel: ALL/Home Dimlight group }
+  - name: SZ L2 rechts
+    raum: "Schlafzimmer [SZ]"
+    events:
+      lang_1: { aktion: licht_heller, ziel: "SZ Dimlight group LED Bett, LED Komode, Licht Decke" }
+      lang_2: { aktion: licht_dunkler, ziel: "SZ Dimlight group LED Bett, LED Komode, Licht Decke" }
+      lang_stop: { aktion: licht_dim_stop, ziel: "SZ Dimlight group LED Bett, LED Komode, Licht Decke" }
+      kurz_2:
+        - aktion: sequenz
+          ziel: SZ Impulsesequence
+          effekt: ["Szene SZ Licht 1", "Szene SZ Licht 2"]
+        - { aktion: szene, ziel: SZ Licht 2 }
+        - { aktion: szene, ziel: SZ Licht 1 }
+      kurz_1:
+        - aktion: sequenz
+          ziel: SZ Impulsesequence
+          effekt: ["Szene SZ Licht 1", "Szene SZ Licht 2"]
+  - name: SZ R1 links
+    raum: "Schlafzimmer [SZ]"
+    events:
+      lang_1: { aktion: licht_heller, ziel: "SZ Dimlight group LED Bett, LED Komode, Licht Decke" }
+      lang_2: { aktion: licht_dunkler, ziel: "SZ Dimlight group LED Bett, LED Komode, Licht Decke" }
+      lang_stop: { aktion: licht_dim_stop, ziel: "SZ Dimlight group LED Bett, LED Komode, Licht Decke" }
+      kurz_1:
+        - aktion: sequenz
+          ziel: SZ Impulsesequence
+          effekt: ["Szene SZ Licht 1", "Szene SZ Licht 2"]
+      kurz_2:
+        - aktion: sequenz
+          ziel: SZ Impulsesequence
+          effekt: ["Szene SZ Licht 1", "Szene SZ Licht 2"]
+        - { aktion: szene, ziel: SZ Licht 1 }
+        - { aktion: szene, ziel: SZ Licht 2 }
+  - name: SZ R1 rechts
+    raum: "Schlafzimmer [SZ]"
+    events:
+      kurz_1: { aktion: licht_ein, ziel: SZ Licht Bett rechts }
+      kurz_2: { aktion: licht_aus, ziel: SZ Licht Bett rechts }
+      lang_2: { aktion: licht_aus, ziel: ALL/Home Dimlight group }
+  - name: SZ R2 links
+    raum: "Schlafzimmer [SZ]"
+    events:
+      kurz_1: { aktion: raffstore_auf, ziel: SZ Raff SO }
+      kurz_2: { aktion: raffstore_ab, ziel: SZ Raff SO }
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: SZ Raff SO }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: SZ Raff SO }
+      lang_stop: { aktion: raffstore_stop, ziel: SZ Raff SO }
+  - name: SZ R2 rechts
+    raum: "Schlafzimmer [SZ]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 5 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 5 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 5 off }
+      kurz_1: { aktion: audio, ziel: Zone 5 Source + }
+  - name: TE 1 links
+    raum: "Technikraum [TE]"
+    events:
+      druck_1: { aktion: licht_ein, ziel: TE Licht Decke }
+      druck_2: { aktion: licht_aus, ziel: TE Licht Decke }
+  - name: VR TÜ links
+    raum: "Vorraum [VR]"
+    events:
+      druck_2:
+        - { aktion: licht_aus, ziel: ALL/Home Dimlight group }
+        - { aktion: audio, ziel: Zone 1 off }
+        - { aktion: audio, ziel: Zone 2 off }
+        - { aktion: audio, ziel: Zone 3 off }
+        - { aktion: audio, ziel: Zone 4 off }
+        - { aktion: audio, ziel: Zone 5 off }
+        - { aktion: audio, ziel: Zone 6 off }
+        - { aktion: audio, ziel: Zone 7 off }
+        - { aktion: audio, ziel: Zone 8 off }
+        - { aktion: audio, ziel: Zone 9 off }
+  - name: WE 1 links
+    raum: "Werkstatt [WE]"
+    events:
+      druck_1: { aktion: licht_ein, ziel: WE Licht Decke }
+      druck_2: { aktion: licht_aus, ziel: WE Licht Decke }
+  - name: WE 1 rechts
+    raum: "Werkstatt [WE]"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 7 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 7 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 7 off }
+      kurz_1: { aktion: audio, ziel: Zone 7 Source + }
+  - name: WZ 1Bür links
+    raum: "Wohnzimmer [WZ]"
+    events:
+      kurz_1: { aktion: szene, ziel: WZ/EZ Licht 1 }
+      kurz_2:
+        - { aktion: szene, ziel: WZ/EZ Licht 1 }
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - { aktion: szene, ziel: WZ Licht Lesen }
+        - { aktion: szene, ziel: WZ Licht TV }
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+  - name: WZ 2Büg links
+    raum: "Wohnzimmer [WZ]"
+    events:
+      kurz_1: { aktion: szene, ziel: WZ/EZ Licht 1 }
+      kurz_2:
+        - { aktion: szene, ziel: WZ/EZ Licht 1 }
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - { aktion: szene, ziel: WZ Licht Lesen }
+        - { aktion: szene, ziel: WZ Licht TV }
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+  - name: WZ 3T-O links
+    raum: "Wohnzimmer [WZ]"
+    events:
+      kurz_1: { aktion: szene, ziel: WZ/EZ Licht 1 }
+      kurz_2:
+        - { aktion: szene, ziel: WZ/EZ Licht 1 }
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - { aktion: szene, ziel: WZ Licht Lesen }
+        - { aktion: szene, ziel: WZ Licht TV }
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+  - name: WZ 3T-O rechts
+    raum: "Wohnzimmer [WZ]"
+    events:
+      kurz_1:
+        - aktion: sequenz
+          ziel: "[A] Terrasse Sequenz Taster"
+          effekt: ["[A] Terrasse L.M.R. Dimlight group ein", "[A] Terrasse L.M.R. Dimlight group aus nach 3600s"]
+      kurz_2:
+        - aktion: sequenz
+          ziel: "[A] Terrasse Sequenz Taster"
+          effekt: ["[A] Terrasse L.M.R. Dimlight group ein", "[A] Terrasse L.M.R. Dimlight group aus nach 3600s"]
+        - { aktion: licht_aus, ziel: "[A] Terrasse M Dimlight" }
+        - { aktion: licht_aus, ziel: "[A] Terrasse L.M.R. Dimlight group" }
+      lang_1: { aktion: licht_ein, ziel: "[A] Terrasse L.M.R. Dimlight group" }
+  - name: WZ 3T-U links
+    raum: "Wohnzimmer [WZ]"
+    events:
+      kurz_1: { aktion: raffstore_auf, ziel: WZ Raff S }
+      kurz_2: { aktion: raffstore_ab, ziel: WZ Raff S }
+      lang_stop: { aktion: raffstore_stop, ziel: WZ Raff S }
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: WZ Raff S }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: WZ Raff S }
+  - name: WZ 3T-U rechts
+    raum: "Wohnzimmer [WZ]"
+    events:
+      kurz_1: { aktion: audio, ziel: Zone 9 Source + }
+      kurz_2: { aktion: audio, ziel: Zone 9 off }
+      lang_1: { aktion: audio, ziel: Zone 9 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 9 Volume - }
+  - name: WZ 4C links
+    raum: "Wohnzimmer [WZ]"
+    events:
+      kurz_1: { aktion: raffstore_auf, ziel: WZ/EZ/KÜ Blinds }
+      kurz_2: { aktion: raffstore_ab, ziel: WZ/EZ/KÜ Blinds }
+  - name: WZ 4C rechts
+    raum: "Wohnzimmer [WZ]"
+    events:
+      kurz_2:
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - { aktion: szene, ziel: WZ Licht Lesen }
+        - { aktion: szene, ziel: WZ Licht TV }
+      kurz_1:
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+        - aktion: sequenz
+          ziel: WZ Impulsesequence
+          effekt: ["Szene WZ/EZ Licht 1", "Szene EZ Licht 2"]
+  - name: WZ 5K links
+    raum: "Wohnzimmer [WZ]"
+    events:
+      kurz_2:
+        - { aktion: licht_aus, ziel: WZ/EZ/KÜ ALL Dimlight group }
+        - { aktion: audio, ziel: Zone 1 off }
+  - name: WZ 5K rechts
+    raum: "Wohnzimmer [WZ]"
+    events:
+      lang_stop: { aktion: raffstore_stop, ziel: WZ/EZ/KÜ Blinds }
+      lang_2: { aktion: raffstore_lamelle_ab, ziel: WZ/EZ/KÜ Blinds }
+      lang_1: { aktion: raffstore_lamelle_auf, ziel: WZ/EZ/KÜ Blinds }
+      kurz_1: { aktion: raffstore_auf, ziel: WZ/EZ/KÜ Blinds }
+      kurz_2: { aktion: raffstore_ab, ziel: WZ/EZ/KÜ Blinds }
+  - name: TE 1 links
+    raum: "[A] Terrasse"
+    events:
+      kurz_2:
+        - { aktion: licht_aus, ziel: "[A] Terrasse L.M.R. Dimlight group" }
+        - aktion: sequenz
+          ziel: "[A] Terrasse Sequenz Taster"
+          effekt: ["[A] Terrasse L.M.R. Dimlight group ein", "[A] Terrasse L.M.R. Dimlight group aus nach 3600s"]
+        - { aktion: licht_aus, ziel: "[A] Terrasse M Dimlight" }
+      kurz_1:
+        - aktion: sequenz
+          ziel: "[A] Terrasse Sequenz Taster"
+          effekt: ["[A] Terrasse L.M.R. Dimlight group ein", "[A] Terrasse L.M.R. Dimlight group aus nach 3600s"]
+      lang_1: { aktion: licht_ein, ziel: "[A] Terrasse L.M.R. Dimlight group" }
+  - name: TE 1 rechts
+    raum: "[A] Terrasse"
+    events:
+      lang_1: { aktion: audio, ziel: Zone 9 Volume + }
+      lang_2: { aktion: audio, ziel: Zone 9 Volume - }
+      kurz_2: { aktion: audio, ziel: Zone 9 off }
+      kurz_1: { aktion: audio, ziel: Zone 9 Source + }
+
+raffstore:
+  - name: Jalousie
+    raum: Automatisch Zu Lux
+    fahrt_auf_s: 90.0
+    fahrt_ab_s: 90.0
+    lamelle_ms: 1400
+    lamellenschritte: 7
+    wendedelay_ms: 300
+  - name: SZ Raff SO
+    raum: "Schlafzimmer [SZ]"
+    fahrt_auf_s: 40.5
+    fahrt_ab_s: 40.5
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+  - name: K1 Raff SO
+    raum: "Kinderzimmer 1 [K1]"
+    fahrt_auf_s: 40.5
+    fahrt_ab_s: 40.5
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+  - name: K1 Raff SW
+    raum: "Kinderzimmer 1 [K1]"
+    fahrt_auf_s: 52.5
+    fahrt_ab_s: 52.5
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+  - name: K2 Raff S
+    raum: "Kinderzimmer 2 [K2]"
+    fahrt_auf_s: 52.5
+    fahrt_ab_s: 52.5
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+  - name: KÜ Raff SW
+    raum: "Küche [KÜ]"
+    fahrt_auf_s: 40.5
+    fahrt_ab_s: 40.5
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+  - name: KÜ Raff NW
+    raum: "Küche [KÜ]"
+    fahrt_auf_s: 40.5
+    fahrt_ab_s: 40.5
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+  - name: EZ Raff SO
+    raum: "Esszimmer [EZ]"
+    fahrt_auf_s: 40.5
+    fahrt_ab_s: 40.5
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+  - name: EZ Raff SW
+    raum: "Esszimmer [EZ]"
+    fahrt_auf_s: 40.5
+    fahrt_ab_s: 40.5
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+  - name: EZ Raff SW Tür
+    raum: "Esszimmer [EZ]"
+    fahrt_auf_s: 64.0
+    fahrt_ab_s: 64.0
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+    tuer_interlock:
+      # Tuerkontakt (io_mapping.csv: Verteiler Garage, K54, DI 2, Raum EZ, "Tuer")
+      # soll Raffstore bei geoeffneter Tuer hochfahren.
+      # Im Original ueber den Windalarm-Mechanismus geloest (SETWINDALARM-Eingang
+      # dieses Shutters), NICHT als eigener Fahrbefehl - reine Zweckentfremdung,
+      # weil Windalarm bereits "Raffstore hoch" bewirkt.
+      # Beim Nachbau NICHT ueber Windalarm nachbilden, sondern direkt:
+      #   Tuer offen (K54 DI 2) -> dieser Raffstore fahre AUF.
+      quelle: "K54 DI-Kanal 2 (Tuerkontakt EZ)"
+      soll_verhalten: "Tuer offen -> Raffstore AUF (direkt, ohne Windalarm-Umweg)"
+      original_mechanismus: "Tuerkontakt -> SETWINDALARM an diesem Shutter (zweckentfremdet)"
+  - name: WZ Raff S
+    raum: "Wohnzimmer [WZ]"
+    fahrt_auf_s: 64.0
+    fahrt_ab_s: 64.0
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+  - name: PA Raff
+    raum: "Partyraum [PA]"
+    fahrt_auf_s: 40.5
+    fahrt_ab_s: 40.5
+    lamelle_ms: 1400
+    lamellenschritte: 3
+    wendedelay_ms: 300
+
+heizung:
+  # Betriebsart: reiner Heizbetrieb (mode=false bei allen Kreisen). Kuehl-
+  # Sollwerte im Export sind Vorlagen-Reste, NICHT aktiv.
+  # Alle Kreise: activated=true, remanence=true (Zustand bleibt bei Neustart erhalten).
+  # Heizventile: stromlos ZU (verifiziert). D.h. bei Stromausfall/Comms-Verlust
+  # faellt die FBH-Heizung aus (kein ungewollter Dauerheizbetrieb) - Frostschutz
+  # separat sicherstellen falls gewuenscht.
+  - name: SZ Heating logic
+    raum: "Schlafzimmer [SZ]"
+    sollwerte_C: { komfort: 23.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    sensor_offset_C: -1   # Kalibrierung aus NEXT-Export uebernehmen
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_0 }
+  - name: K1 Heating logic
+    raum: "Kinderzimmer 1 [K1]"
+    sollwerte_C: { komfort: 28.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_1 }
+  - name: K2 Heating logic
+    raum: "Kinderzimmer 2 [K2]"
+    sollwerte_C: { komfort: 28.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_2 }
+  - name: BÜr Heating logic
+    raum: "Büro [BÜr]"
+    sollwerte_C: { komfort: 23.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    sensor_offset_C: -2   # Kalibrierung aus NEXT-Export uebernehmen
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_3 }
+  - name: BÜg Heating logic
+    raum: "Bügelraum [BÜg]"
+    sollwerte_C: { komfort: 23.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    sensor_offset_C: -2   # Kalibrierung aus NEXT-Export uebernehmen
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_4 }
+  - name: KÜ Heating logic
+    raum: "Küche [KÜ]"
+    sollwerte_C: { komfort: 28.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_5 }
+  - name: EZ Heating logic
+    raum: "Esszimmer [EZ]"
+    sollwerte_C: { komfort: 23.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_6 }
+  - name: WZ Heating logic
+    raum: "Wohnzimmer [WZ]"
+    sollwerte_C: { komfort: 23.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_7 }
+  - name: TE Heating logic
+    raum: "Technikraum [TE]"
+    sollwerte_C: { komfort: 28.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_8 }
+  - name: WE Heating logic
+    raum: "Werkstatt [WE]"
+    sollwerte_C: { komfort: 23.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    sensor_offset_C: 3   # Kalibrierung aus NEXT-Export uebernehmen
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_10 }
+  - name: PA Heating logic
+    raum: "Partyraum [PA]"
+    sollwerte_C: { komfort: 23.0, nacht: 16.0, frostschutz: 5.0 }
+    hysterese_K: 0.5
+    treibt:
+      - { ziel: "[10] 750-1504 (16x DO)", typ: 07501504, port: DO_9 }
+
+szenen:
+  - name: SZ Licht 1
+    raum: "Schlafzimmer [SZ]"
+    werte:
+      - { licht: SZ LED Stripes Komode, wert: 18 }
+      - { licht: SZ LED Stripes Bett, wert: 0 }
+      - { licht: SZ Licht Decke, wert: 23 }
+  - name: SZ Licht 2
+    raum: "Schlafzimmer [SZ]"
+    werte:
+      - { licht: SZ Licht Decke, wert: 100 }
+      - { licht: SZ LED Stripes Bett, wert: 0 }
+      - { licht: SZ LED Stripes Komode, wert: 60 }
+  - name: BA Licht 1
+    raum: "Bad [BA]"
+    werte:
+      - { licht: BA Licht Decke, wert: 100 }
+      - { licht: BA LED Stripes Badewanne, wert: 100 }
+      - { licht: BA LED Stripes Dusche, wert: 100 }
+  - name: BA Licht 2
+    raum: "Bad [BA]"
+    werte:
+      - { licht: BA Licht Decke, wert: 22 }
+      - { licht: BA LED Stripes Badewanne, wert: 20 }
+      - { licht: BA LED Stripes Dusche, wert: 20 }
+      - { licht: BA Licht Spiegel links, wert: 0 }
+      - { licht: BA Licht Spiegel rechts, wert: 0 }
+  - name: WZ/EZ Licht 1
+    raum: "Wohnzimmer [WZ]"
+    werte:
+      - { licht: WZ LED Stripes Decke, wert: 65 }
+      - { licht: EZ LED Stripes Decke, wert: 75 }
+      - { licht: KÜ LED Stripes Decke, wert: 66 }
+      - { licht: WZ Decke, wert: 0 }
+      - { licht: EZ Licht Decke, wert: 0 }
+      - { licht: WZ LED Stripes Wand, wert: 34 }
+  - name: EZ Licht 2
+    raum: "Wohnzimmer [WZ]"
+    werte:
+      - { licht: EZ Licht Decke, wert: 100 }
+  - name: WZ Licht TV
+    raum: "Wohnzimmer [WZ]"
+    werte:
+      - { licht: WZ LED Stripes Decke, wert: 11 }
+      - { licht: WZ Decke, wert: 0 }
+      - { licht: EZ Licht Decke, wert: 0 }
+      - { licht: EZ LED Stripes Decke, wert: 0 }
+      - { licht: KÜ LED Stripes Decke, wert: 0 }
+      - { licht: WZ LED Stripes Wand, wert: 11 }
+      - { licht: KÜ Licht Decke, wert: 0 }
+      - { licht: KÜ Spot Decke, wert: 0 }
+  - name: WZ Licht Lesen
+    raum: "Wohnzimmer [WZ]"
+    werte:
+      - { licht: WZ Decke, wert: 100 }
+      - { licht: WZ LED Stripes Decke, wert: 11 }
+      - { licht: WZ LED Stripes Wand, wert: 11 }
+      - { licht: EZ Licht Decke, wert: 0 }
+      - { licht: EZ LED Stripes Decke, wert: 0 }
+      - { licht: KÜ LED Stripes Decke, wert: 0 }
+      - { licht: KÜ Licht Decke, wert: 0 }
+      - { licht: KÜ Spot Decke, wert: 0 }
+  - name: Scene
+    raum: ""
+
+zeitplaene:
+  - name: Scheduler
+    raum: Automatisch Zu Lux
+    eintraege:
+      - { zeit: 09:00:00, tage: täglich, event: Trigger }
+      - { zeit: 10:00:00, tage: täglich, event: Trigger }
+      - { zeit: 11:00:00, tage: täglich, event: Trigger }
+  - name: WZ Scheduler
+    raum: Automatisch auf in der früh
+    eintraege:
+      - { zeit: 07:30:00, tage: täglich, event: Raff Auf Morgen }
+  - name: Scheduler FBH
+    raum: FBH Steuerung
+    eintraege:
+      - { zeit: 07:00:00, tage: täglich, event: FBH Aus }
+      - { zeit: 17:00:00, tage: täglich, event: FBH Aus }
+      - { zeit: 17:00:00, tage: täglich, event: FBH Aus abend }
+      - { zeit: 16:00:00, tage: täglich, event: FBH Ein abend }
+      - { zeit: 06:00:00, tage: täglich, event: FBH Ein }
+      - { zeit: 16:00:00, tage: täglich, event: FBH Ein }
+  - name: SZ Scheduler
+    raum: "Schlafzimmer [SZ]"
+    eintraege:
+      - { zeit: 08:00:00, tage: täglich, event: SZ Raff auf Morgen }
+      - { zeit: 20:00:00, tage: täglich, event: SZ Raff zu Abend }
+
+zeitlichter:
+  - { name: Sequenz, ziel: K2 Dimlight, dauer_s: 1 }
+  - { name: Sequence, ziel: PA Light Decke, dauer_s: 420 }
+  - { name: GA Sequenz Hauptlicht, ziel: Ga Hauptlicht, dauer_s: 600 }
+  - { name: GA Sequenz Gehlicht, ziel: GA Gehlicht, dauer_s: 600 }
+  - { name: "[A] Tor Sequenz Taster", ziel: "[A] Tor Dimlight", dauer_s: 600 }
+  - { name: "[A] Tor Sequenz Bewegung", ziel: "[A] Tor Dimlight", dauer_s: 180 }
+  - { name: "[A] Eingang Sequenz", ziel: "[A] Eingang Dimlight", dauer_s: 180 }
+  - { name: "[A] Esszimmer Sequenz Taster", ziel: "[A] Esszimmer Dimlight", dauer_s: 180 }
+  - { name: "[A] Esszimmer Sequenz Bewegung", ziel: "[A] Esszimmer Dimlight", dauer_s: 180 }
+  - { name: Ost Sequenz, ziel: "[A] Ost Dimlight", dauer_s: 600 }
+
+windalarm:
+  - name: "[WindA] WZ Windalarm Logic"
+    schwelle_ms: 14.4
+    anlauf_s: 5.0
+    nachlauf_s: 60.0
+    fahre_raffstore: WZ Raff S
+  - name: "[WindA] ALL Windalarm Logic"
+    schwelle_ms: 20
+    anlauf_s: 5.0
+    nachlauf_s: 60.0
+    fahre_raffstore: "[WindA] ALL Blinds group bis auf Wohnzimmer"
+
+# ====================================================================
+# NACHGETRAGEN aus Export-Abgleich (Energiemanagement, Umwelt, Audio, Tuer)
+# Faithful aus NEXTos-Export. Werte = Startwerte, bitte verifizieren.
+# ====================================================================
+
+energie:
+  # PV-Ueberschuss moduliert Heizstaebe via DMX (gleicher DIN-ODE wie Licht)
+  ueberschuss_dmx:
+    - { dmx_kanal: 50, funktion: Überschuss L1 warmwasser }
+    - { dmx_kanal: 51, funktion: Überschuss L2 Warmwasser }
+    - { dmx_kanal: 52, funktion: Überschuss L3 Warmwasser }
+    - { dmx_kanal: 53, funktion: Überschuss L1 heizung }
+  # Soll-Funktionsweise: Kaskaden-/Prioritaetsstaffelung des Ueberschusses.
+  #   1. erste 1000 W  -> Warmwasser L1 (bis 100%)
+  #   2. naechste 1000 W -> Warmwasser L2
+  #   3. naechste 1000 W -> Warmwasser L3
+  #   4. Rest          -> Heizungswasser L1
+  # Jede Stufe setzt erst ein, wenn die vorige gesaettigt ist (Reihenfolge = Prioritaet).
+  # OFFEN: L2-Stufe evtl. erst ab 100 W statt 1000 W (Rueckfrage offen).
+  heizstabregelung_kaskade: [Warmwasser L1, Warmwasser L2, Warmwasser L3, Heizungswasser L1]
+  heizstabregelung:
+    - name: JavaScript Heizstabregelung Warmwasser L1
+      regler: proportional Ueberschuss-folgend
+      offset_W: -50.0
+      dimmer_leistung_W: -1000.0
+      factor: 40.0
+      treibt: ["Überschuss .PERCENT_1", "Mittelwert .INPUT2", "L1 Warmwasser Dimmer Leistung .ANALOGUE_IN"]
+    - name: JavaScript Heizstabregelung Warmwasser L2
+      regler: proportional Ueberschuss-folgend
+      offset_W: -60.0
+      dimmer_leistung_W: -1000.0
+      factor: 40.0
+      treibt: ["Überschuss .PERCENT_2", "Mittelwert .INPUT3", "L2 Warmwasser Dimmer Leistung .ANALOGUE_IN"]
+    - name: JavaScript Heizstabregelung Warmwasser L3
+      regler: proportional Ueberschuss-folgend
+      offset_W: -70.0
+      dimmer_leistung_W: -1000.0
+      factor: 40.0
+      treibt: ["Überschuss .PERCENT_3", "Mittelwert .INPUT", "L3 Warmwasser Dimmer Leistung .ANALOGUE_IN", "Überschuss .PERCENT_4"]
+    - name: JavaScript Heitzstabregelung Heitzungswasser L1
+      regler: proportional Ueberschuss-folgend
+      offset_W: -45.0
+      dimmer_leistung_W: -1000.0
+      factor: 20.0
+      treibt: ["L1 Heitzungswasser Dimmer Leistung .ANALOGUE_IN"]
+  smartgrid_waermepumpe:
+    - Schwellwertschalter Heitzungswasser
+    - Wärmepumpe Anheben Schwellwertschalter
+    - "Schwellwertschalter  100% WW Dim L1 L2 L3"
+    - Schwellwertschalter 0W L3 Smart Grid
+    - Schwellwertschalter Haupt -30
+  waermepumpe_ausgang:
+    beschreibung: "Realer Schaltausgang WP SG-Ready 'Anheben' - unbedingt migrieren"
+    quelle: "Wärmepumpe Anheben Schwellwertschalter (LB=-2600, UB=-150000, HYST=20)"
+    weg: "-> signaldelayer 'Wärmepumpe Anheben EIN/AUS Verzögerung' -> Wago Garage K57 Kanal 1 (Relais)"
+  garage_ao_reserve:
+    beschreibung: "750-559 (4x Analog-Ausgang), Garage Modul [9] - kein Verbraucher im Export gefunden"
+    status: "vermutlich Reserve/ungenutzt - vor Ort verifizieren, ob real etwas angeschlossen ist"
+  zaehler:
+    - { name: Modbus Zähler Gateway, typ: modbusgateway }
+    - { name: Schneider Zähler iEM 3155 Heizung, typ: schneiderIEM3100 }
+    - { name: Schneider Zähler iEM 3155 Hauptzähler, typ: schneiderIEM3100 }
+    - { name: Schneider Zähler iEM 3155 Heitzpatrone Warmwasser, typ: schneiderIEM3100 }
+  messpunkte:
+    - { name: Leistung Hauptzähler, typ: power }
+    - { name: Energie Import, typ: energy }
+    - { name: Energie, typ: energy }
+    - { name: Leistung Heizungszähler, typ: power }
+    - { name: Energie, typ: energy }
+    - { name: Leistung Wechselrichter, typ: power }
+    - { name: Außentemperatur alt, typ: temperature }
+    - { name: Aussentemperatur neu, typ: temperature }
+    - { name: Leistung, typ: power }
+    - { name: "Messpunkt (Variabel)", typ: variable }
+    - { name: Strom, typ: current }
+  erzeugung:
+    - { name: Energie-Management Server, typ: server }
+    - { name: Haus, typ: plant }
+    - { name: Neue Anlage, typ: plant }
+    - { name: "SunSpec [Wechselrichter]", typ: sunspec }
+    - { name: SunSpec, typ: sunspec }
+
+umwelt_automatik:
+  wetter_sonne:
+    - { name: Suntracker, typ: suntracker }
+    - { name: Elsner Wetterstation PO3-3, typ: ElsnerPO33 }
+  daylight_lichttimer:
+    - { name: GA Daylight control, raum: "Gang [GA]" }
+    - { name: GA Daylight control, raum: "WC Privat [WCp]" }
+    - { name: Light Timer Control Logic, raum: "[A] Terrasse" }
+
+  # ---- Rohbefund, NICHT eindeutig aus Export ableitbar: Polung (< oder >) der ----
+  # ---- Schwellwertschalter (LOWERBOUND/UPPERBOUND). Werte sind sicher, die   ----
+  # ---- genaue Bedingung (z.B. "Lux < 10" vs "Lux > 10") bitte am System      ----
+  # ---- verifizieren, bevor 1:1 nachgebaut wird.                             ----
+
+  fensterstatus:
+    beschreibung: "AND aller Fenster-/Tuerkontakte K53 ch8-16 + K54 ch1-9 -> Status 'Fenster offen'"
+    verwendung: "Keine ausgehenden Links im Export - reine Statusanzeige, keine Verbraucherlogik"
+
+  abend_beschattung_automatik:
+    beschreibung: "Automatisches Herunterfahren WZ/EZ/KUE Blinds + PA Raff bei Daemmerung, zeitabhaengig"
+    schwellwerte:
+      - { name: Lux Daemmerung, lowerbound: 10, upperbound: 0, hysterese: 0 }
+      - { name: Uhrzeit 1, lowerbound: 0, upperbound: 18, hysterese: 0 }
+      - { name: Uhrzeit 2, lowerbound: 21, upperbound: 0, hysterese: 0 }
+      - { name: Uhrzeit 3, lowerbound: 0, upperbound: 21, hysterese: 0 }
+    verknuepfung: "(Lux Daemmerung AND Uhrzeit1 AND Uhrzeit2) XOR (Lux Daemmerung AND Uhrzeit3) -> DOWN"
+    treibt: ["WZ/EZ/KÜ Blinds (Gruppe)", "PA Raff"]
+
+  heizsaison_umschaltung:
+    beschreibung: "Saisonale Aktivierung/Deaktivierung von 'Scheduler FBH' - erklaert die frueher"
+    beschreibung2: "aufgefallenen ueberlappenden FBH-Eintraege (siehe logik_review.md)"
+    schwellwerte:
+      - { name: Winteranfang, lowerbound: 0, upperbound: 9 }
+      - { name: Winterende, lowerbound: 4, upperbound: 0 }
+    verknuepfung: "Winteranfang XOR Winterende -> Scheduler FBH ACTIVATE / DEACTIVATE"
+
+  sommer_beschattung_zusatz:
+    beschreibung: "Zusatzlogik Sommer Sued - beeinflusst Scheduler + Raffstore-Ausnahmegruppe"
+    schwellwerte:
+      - { name: Lux Sommer Sued, lowerbound: 0, upperbound: 80000 }
+      - { name: 23 Grad C, lowerbound: 0, upperbound: 23 }
+    verknuepfung: "Lux Sommer Sued AND 23°C -> weiteres Gatter mit ShutterGroup 'alle bis auf Kind 1-2 Raff'"
+
+  smartgrid_kombi_zusatz:
+    beschreibung: "Kombination zweier PV-/Netz-Schwellen, treibt ein weiteres Gatter (Ziel im Export nicht aufgeloest)"
+    schwellwerte:
+      - { name: "100% WW Dim L1 L2 L3", lowerbound: 110, upperbound: 89, hysterese: 1 }
+      - { name: "0W L3 Smart Grid", lowerbound: 0, upperbound: 0 }
+
+  aussenlicht_bewegung:
+    beschreibung: "Aussenlicht schaltet nur bei Bewegung UND Daemmerung (Lux-Schwelle 25/26)"
+    schwellwerte_lux: { lowerbound: 25, upperbound: 26 }
+    zonen:
+      - { name: "[A] Tor", bewegungsmelder: "K54 DI-Kanal 16", startet: "[A] Tor Sequenz Bewegung" }
+      - { name: "[A] Eingang", bewegungsmelder: "K53 DI-Kanal 6", startet: "[A] Eingang Sequenz" }
+      - { name: "[A] Esszimmer", bewegungsmelder: "K53 DI-Kanal 5", startet: "[A] Esszimmer Sequenz Bewegung" }
+    terrasse_dimmlicht: "[A] Terrasse Schwellwertschalter + Verzoegerung -> [A] Terrasse L.R. Dimlight"
+
+audio_zonen:
+  - { name: Squeezebox 215, ip: 192.168.0.215 }
+  - { name: Squeezebox 216, ip: 192.168.0.216 }
+  - { name: Squeezebox 217, ip: 192.168.0.217 }
+  - { name: Squeezebox 218, ip: 192.168.0.218 }
+
+tueroeffner:
+  - Glocke
+
+weitere_timer:
+  - { name: Timer, raum: "", typ: QuartzSchedule }
+  - { name: Time notifier HH, raum: "", typ: timenotifier }
+  - { name: Time notifier MM, raum: "", typ: timenotifier }
+  - { name: Timer, raum: "[A] Terrasse", typ: QuartzSchedule }
