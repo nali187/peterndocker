@@ -2,6 +2,8 @@
 # - network_mode host: noetig fuer Discovery (mDNS/SSDP, z. B. Squeezebox-Zonen)
 #   und Bluetooth. Damit entfallen ports/networks; HA ist direkt auf :8123.
 #   MQTT-Broker in HA: Host 127.0.0.1, Port 1883, Benutzer "homeassistant".
+# - ./packages: Basis-Konfiguration aus dem Repo (siehe packages/README.md).
+#   Braucht in Portainer "Enable relative path volumes".
 # - Image gepinnt: Updates bewusst ueber den Tag hier im Repo.
 name: homeassistant
 
@@ -21,5 +23,6 @@ services:
       - /srv/docker/homeassistant/config:/config
       - /etc/localtime:/etc/localtime:ro
       - /run/dbus:/run/dbus:ro
+      - ./packages:/config/packages:ro
     environment:
       - TZ=Europe/Vienna
