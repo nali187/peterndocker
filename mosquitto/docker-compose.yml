@@ -18,9 +18,13 @@ services:
         max-file: "3"
     ports:
       - "1883:1883"
+    # Config und Passwortdatei liegen bewusst ausserhalb von /mosquitto: Das Image-Entrypoint
+    # chownt /mosquitto rekursiv auf mosquitto:mosquitto, Mosquitto verlangt aber root als
+    # Eigentuemer der Passwortdatei (ab 2.1 Pflicht, in 2.0 nur Warnung).
+    command: ["mosquitto", "-c", "/etc/mosquitto/mosquitto.conf"]
     volumes:
-      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - /srv/docker/mosquitto/auth:/mosquitto/auth
+      - ./mosquitto.conf:/etc/mosquitto/mosquitto.conf:ro
+      - /srv/docker/mosquitto/auth:/etc/mosquitto/auth
       - /srv/docker/mosquitto/data:/mosquitto/data
       - /srv/docker/mosquitto/log:/mosquitto/log
     networks:
