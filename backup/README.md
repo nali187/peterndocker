@@ -49,7 +49,7 @@ Im Unterkonto SSH-Support aktivieren; Snapshots gelten für die ganze Box.
    sudo bash ~/peterndocker/backup/restore-test.sh
    ```
    Muss mit `Restore-Test OK.` enden.
-5. Timer aktivieren (Units erwarten das Repo unter `/home/PeterN/peterndocker`):
+5. Timer aktivieren (Units erwarten das Repo unter `/home/petern/peterndocker`):
    ```bash
    sudo cp ~/peterndocker/backup/systemd/pi-backup*.{service,timer} /etc/systemd/system/
    sudo systemctl daemon-reload

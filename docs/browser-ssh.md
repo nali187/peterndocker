@@ -16,7 +16,7 @@ nicht der Pi. Ziel ist deshalb die **LAN-IP des Pi**.
    Unter den Einstellungen **„Allow access through browser-based RDP, SSH, or VNC sessions“** → **SSH**.
    Speichern.
 4. **Test:** `https://ssh-peter.<domain>` öffnen → Access-Login (Code per Mail) →
-   Benutzer `PeterN` + Passwort.
+   Benutzer `petern` + Passwort.
 
 Wenn das Terminal mit einem Key-Exchange-Fehler abbricht: Der Browser-Client kann nur
 curve25519-sha256 und ecdh-sha2-nistp*. Raspberry Pi OS bietet diese standardmäßig an.
