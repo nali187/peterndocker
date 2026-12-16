@@ -7,7 +7,7 @@ Type=oneshot
 # restic braucht HOME fuer seinen Cache (/root/.cache/restic), sonst liest es
 # bei jedem Lauf alle Metadaten neu von der Storage Box
 Environment=HOME=/root
-ExecStart=/bin/bash /home/PI_USER/peterndocker/backup/restore-test.sh
+ExecStart=/bin/bash /home/PeterN/peterndocker/backup/restore-test.sh
 Nice=10
 IOSchedulingClass=idle
 TimeoutStartSec=3h

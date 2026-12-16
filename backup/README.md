@@ -27,9 +27,9 @@ Grafana/Portainer ─ Kopie (Stop) ────┘                          ├�
 
 ## Einrichtung (einmalig, ungetestet auf diesem Pi)
 
-**Vorher klären:** Eigene Storage Box oder Unterkonto der bestehenden aus docker-stacks?
-Empfehlung: **eigenes Unterkonto** mit eigenem SSH-Key und eigenem restic-Passwort.
-Dann kann ein kompromittierter Pi nicht das Backup des anderen löschen.
+**Ziel:** eigenes Unterkonto der Storage Box (Entscheidung 2026-12-16) mit eigenem SSH-Key und
+eigenem restic-Passwort. So kann ein kompromittierter Pi nicht das Backup des anderen löschen.
+Im Unterkonto SSH-Support aktivieren; Snapshots gelten für die ganze Box.
 
 1. Pakete: `sudo apt install restic rsync curl`
 2. Konfiguration:
@@ -49,11 +49,9 @@ Dann kann ein kompromittierter Pi nicht das Backup des anderen löschen.
    sudo bash ~/peterndocker/backup/restore-test.sh
    ```
    Muss mit `Restore-Test OK.` enden.
-5. Timer aktivieren. `PI_USER` in den Units durch den Benutzernamen auf dem Pi ersetzen:
+5. Timer aktivieren (Units erwarten das Repo unter `/home/PeterN/peterndocker`):
    ```bash
-   sed "s#/home/PI_USER#$HOME#" ~/peterndocker/backup/systemd/pi-backup.service | sudo tee /etc/systemd/system/pi-backup.service >/dev/null
-   sed "s#/home/PI_USER#$HOME#" ~/peterndocker/backup/systemd/pi-backup-restoretest.service | sudo tee /etc/systemd/system/pi-backup-restoretest.service >/dev/null
-   sudo cp ~/peterndocker/backup/systemd/pi-backup*.timer /etc/systemd/system/
+   sudo cp ~/peterndocker/backup/systemd/pi-backup*.{service,timer} /etc/systemd/system/
    sudo systemctl daemon-reload
    sudo systemctl enable --now pi-backup.timer pi-backup-restoretest.timer
    systemctl list-timers 'pi-backup*'
