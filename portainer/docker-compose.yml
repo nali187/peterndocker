@@ -1,11 +1,24 @@
+# Portainer wird NICHT ueber Portainer verwaltet (Selbst-Update beendet den
+# eigenen Prozess). Betrieb direkt auf dem Host:
+#   Compose-Datei:  /srv/docker/portainer/docker-compose.yml  (Kopie dieser Datei)
+#   Daten:          /srv/docker/portainer/data
+#   Update:         cd /srv/docker/portainer && docker compose pull && docker compose up -d
+# Aenderungen hier im Repo danach manuell nach /srv/docker/portainer kopieren.
+name: portainer-host
+
 services:
   portainer:
-    image: portainer/portainer-ce:latest
+    image: portainer/portainer-ce:2.45.5
     container_name: portainer
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
-      - "9000:9000"
       - "9443:9443"
+      - "9000:9000"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /srv/docker/portainer/data:/data

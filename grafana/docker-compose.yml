@@ -1,17 +1,34 @@
+# Grafana
+# - Daten: /srv/docker/grafana/data -> vor jedem Update sichern (DB-Migration nur vorwaerts).
+# - ./provisioning: TimescaleDB-Datenquelle + Dashboards aus dem Repo.
+#   Braucht in Portainer "Enable relative path volumes".
+#   Nach Redeploy in Portainer den Container grafana neu starten (sonst haengt er am
+#   geloeschten Repo-Ordner, siehe CLAUDE.md).
+name: grafana
+
 services:
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.3.3
     container_name: grafana
     restart: unless-stopped
-    networks:
-      - homelab
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      # Lese-Passwort der Rolle "grafana" in TimescaleDB (= GRAFANA_DB_PASSWORD im Stack timescaledb)
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+      TZ: Europe/Vienna
     ports:
       - "3000:3000"
     volumes:
       - /srv/docker/grafana/data:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - homelab
 
 networks:
   homelab:

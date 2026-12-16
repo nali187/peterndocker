@@ -1,0 +1,21 @@
+# Basis-Konfiguration aus dem Repo (Package). Read-only nach /config/packages gemountet.
+# Was im HA-UI eingerichtet wird (Integrationen, Dashboards, Bereiche), bleibt in /config.
+
+# Template-Warnungen nicht mehr ins Log: Am 2026-12-16 hatten sie die Platte
+# gefuellt (385 GB Docker-Log + 65 GB home-assistant.log).
+logger:
+  default: warning
+  logs:
+    homeassistant.helpers.template: error
+
+# Recorder: Kurzzeit-Historie in SQLite. Langzeitdaten liegen in TimescaleDB.
+recorder:
+  purge_keep_days: 14
+  commit_interval: 5
+
+# Zugriff ueber den Cloudflare-Tunnel (cloudflared im Docker-Netz -> Host-IP:8123)
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 172.16.0.0/12
+    - 127.0.0.1

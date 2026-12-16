@@ -1,0 +1,29 @@
+# Telegraf: MQTT -> TimescaleDB (Stack "timescaledb", Schema raw)
+# Liest NICHT selbst am RS485-Bus. Den Bus besitzt allein Node-RED
+# (zwei Master auf einem seriellen Bus = Kollisionen). Node-RED published
+# die Zaehlerwerte nach haus/zaehler/<zaehler>, Telegraf schreibt sie weg.
+# Braucht in Portainer "Enable relative path volumes".
+name: telegraf
+
+services:
+  telegraf:
+    image: telegraf:1.41.0
+    container_name: telegraf
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    volumes:
+      - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
+    environment:
+      TELEGRAF_DB_PASSWORD: "${TELEGRAF_DB_PASSWORD}"     # = TELEGRAF_DB_PASSWORD im Stack timescaledb
+      MQTT_TELEGRAF_PASSWORD: "${MQTT_TELEGRAF_PASSWORD}" # Mosquitto-Benutzer "telegraf"
+      TZ: Europe/Vienna
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

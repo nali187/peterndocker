@@ -1,19 +1,28 @@
-version: "3.9"
+# Mosquitto (MQTT-Bus zwischen Node-RED, Home Assistant und Telegraf)
+# - mosquitto.conf kommt aus dem Repo. Braucht in Portainer "Enable relative path volumes".
+# - Login pflicht (allow_anonymous false). Benutzer anlegen, siehe README im Repo-Wurzelordner
+#   bzw. CLAUDE.md: Passwortdatei liegt unter /srv/docker/mosquitto/auth/passwd (nicht im Repo).
+# - Port 1883 bleibt im LAN offen, weil Home Assistant im Host-Netz laeuft und
+#   den Broker ueber 127.0.0.1:1883 erreicht.
+name: mosquitto
 
 services:
   mosquitto:
-    image: eclipse-mosquitto:latest
+    image: eclipse-mosquitto:2.0.23
     container_name: mosquitto
     restart: unless-stopped
-
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "1883:1883"
-
     volumes:
-      - /srv/docker/mosquitto/config:/mosquitto/config
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - /srv/docker/mosquitto/auth:/mosquitto/auth
       - /srv/docker/mosquitto/data:/mosquitto/data
       - /srv/docker/mosquitto/log:/mosquitto/log
-
     networks:
       - homelab
 
