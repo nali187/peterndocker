@@ -1,23 +1,20 @@
+# Home Assistant
+# - network_mode host: noetig fuer Discovery (mDNS/SSDP, z. B. Squeezebox-Zonen)
+#   und Bluetooth. Damit entfallen ports/networks; HA ist direkt auf :8123.
+#   MQTT-Broker in HA: Host 127.0.0.1, Port 1883, Benutzer "homeassistant".
+# - Image gepinnt: Updates bewusst ueber den Tag hier im Repo.
+name: homeassistant
+
 services:
   homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.2
     container_name: homeassistant
-    image: ghcr.io/home-assistant/home-assistant:stable
     restart: unless-stopped
     privileged: true
-    networks:
-      - homelab
-    ports:
-      - "8123:8123"
+    network_mode: host
     volumes:
       - /srv/docker/homeassistant/config:/config
       - /etc/localtime:/etc/localtime:ro
       - /run/dbus:/run/dbus:ro
     environment:
       - TZ=Europe/Vienna
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
-
-networks:
-  homelab:
-    external: true

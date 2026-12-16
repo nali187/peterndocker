@@ -1,0 +1,15 @@
+# restic --exclude-file fuer backup.sh
+# Live-Datenbankdateien: werden NICHT als Datei gesichert, sondern konsistent
+# ueber $STAGING (pg_dump, sqlite3-Backup, Kopie im Stillstand).
+/srv/docker/timescaledb/data
+/srv/docker/homeassistant/config/home-assistant_v2.db
+/srv/docker/homeassistant/config/home-assistant_v2.db-wal
+/srv/docker/homeassistant/config/home-assistant_v2.db-shm
+/srv/docker/grafana/data
+/srv/docker/portainer/data
+
+# Ohne Wert fuer einen Restore
+#   duplicati: lokale Datenbank des alten Backups (entfaellt nach Umstieg)
+/srv/docker/duplicati
+#   influxdb3: Testdaten, Stack ist entfernt
+/srv/docker/influxdb3

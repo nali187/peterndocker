@@ -1,3 +1,7 @@
+# Cloudflare-Tunnel (gleicher Cloudflare-Account wie docker-stacks).
+# Browser-SSH fuer Paul: Access-Anwendung mit Typ SSH + Browser rendering, Policy nur Pauls Login.
+# Alles, was ueber den Tunnel erreichbar ist, wird im Cloudflare-Dashboard festgelegt, nicht hier.
+# Home Assistant laeuft im Host-Netz: im Tunnel als Ziel die Host-IP:8123 eintragen, nicht "homeassistant".
 services:
   cloudflared:
     image: cloudflare/cloudflared:latest

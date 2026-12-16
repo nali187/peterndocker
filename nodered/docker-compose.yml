@@ -1,6 +1,12 @@
+# Node-RED: Modbus TCP zu den Wagos, Taster-Logik, DMX, RS485-Zaehler.
+# - Einziger Besitzer des USB-RS485-Adapters. Kein anderer Container darf ihn mappen.
+# - Zaehlerwerte -> MQTT haus/zaehler/<zaehler> (Vertrag in telegraf/telegraf.conf).
+# - Image gepinnt. Vor einem Major-Update (z. B. 5 -> 6) Flows exportieren.
+name: nodered
+
 services:
   nodered:
-    image: nodered/node-red:latest
+    image: nodered/node-red:5.0.10
     container_name: nodered
     restart: unless-stopped
     user: "1000:1000"
@@ -8,6 +14,8 @@ services:
       - "1880:1880"
     devices:
       - /dev/serial/by-id/usb-1a86_USB_Single_Serial_5A99022710-if00:/dev/ttyRS485
+    environment:
+      - TZ=Europe/Vienna
     volumes:
       - /srv/docker/nodered/data:/data
     networks:
