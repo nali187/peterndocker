@@ -9,6 +9,11 @@ services:
     image: nodered/node-red:5.0.10
     container_name: nodered
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     user: "1000:1000"
     ports:
       - "1880:1880"

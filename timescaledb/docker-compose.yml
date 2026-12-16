@@ -13,6 +13,11 @@ services:
     image: timescale/timescaledb:2.32.2-pg17
     container_name: timescaledb
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"

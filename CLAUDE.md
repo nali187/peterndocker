@@ -45,6 +45,8 @@ Wago 750-352 (Modbus TCP) .201 Wohnung / .230 Garage   DIN-ODE Art-Net .205   US
 - Portainer selbst läuft als Host-Compose (`portainer/`), nicht über Portainer.
 - Grafana nach Redeploy neu starten (hängt sonst am gelöschten Repo-Ordner).
 - `backup/` ist kein Stack, sondern systemd auf dem Host.
+- Jeder Service hat `logging: max-size 10m, max-file 3`. Grund: Am 2026-12-16 war das RAID
+  (469 GB) voll, weil HA 385 GB ins unbegrenzte Docker-Log geschrieben hatte. Neue Stacks immer mit Limit.
 - Images sind gepinnt. Updates = Tag im Repo ändern. TimescaleDB-Update braucht danach
   `ALTER EXTENSION timescaledb UPDATE;`.
 

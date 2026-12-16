@@ -11,6 +11,11 @@ services:
     image: eclipse-mosquitto:2.0.23
     container_name: mosquitto
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "1883:1883"
     volumes:
