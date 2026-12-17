@@ -1,0 +1,325 @@
+koppler,ip,modul,art,kanal,adresse,rolle,name,object_id,topic,offset_C
+wohnung,192.168.0.201,K1,di,1,0,taster,SZ L1 links 1,sz_taster_l1_links_1,haus/io/wohnung/k1/di1,0.0
+wohnung,192.168.0.201,K1,di,2,1,taster,SZ L1 links 2,sz_taster_l1_links_2,haus/io/wohnung/k1/di2,0.0
+wohnung,192.168.0.201,K1,di,3,2,taster,SZ L1 rechts 1,sz_taster_l1_rechts_1,haus/io/wohnung/k1/di3,0.0
+wohnung,192.168.0.201,K1,di,4,3,taster,SZ L1 rechts 2,sz_taster_l1_rechts_2,haus/io/wohnung/k1/di4,0.0
+wohnung,192.168.0.201,K1,di,5,4,taster,SZ L2 links 1,sz_taster_l2_links_1,haus/io/wohnung/k1/di5,0.0
+wohnung,192.168.0.201,K1,di,6,5,taster,SZ L2 links 2,sz_taster_l2_links_2,haus/io/wohnung/k1/di6,0.0
+wohnung,192.168.0.201,K1,di,7,6,taster,SZ L2 rechts 1,sz_taster_l2_rechts_1,haus/io/wohnung/k1/di7,0.0
+wohnung,192.168.0.201,K1,di,8,7,taster,SZ L2 rechts 2,sz_taster_l2_rechts_2,haus/io/wohnung/k1/di8,0.0
+wohnung,192.168.0.201,K1,di,9,8,taster,SZ R1 links 1,sz_taster_r1_links_1,haus/io/wohnung/k1/di9,0.0
+wohnung,192.168.0.201,K1,di,10,9,taster,SZ R1 links 2,sz_taster_r1_links_2,haus/io/wohnung/k1/di10,0.0
+wohnung,192.168.0.201,K1,di,11,10,taster,SZ R1 rechts 1,sz_taster_r1_rechts_1,haus/io/wohnung/k1/di11,0.0
+wohnung,192.168.0.201,K1,di,12,11,taster,SZ R1 rechts 2,sz_taster_r1_rechts_2,haus/io/wohnung/k1/di12,0.0
+wohnung,192.168.0.201,K1,di,13,12,taster,SZ R2 links 1,sz_taster_r2_links_1,haus/io/wohnung/k1/di13,0.0
+wohnung,192.168.0.201,K1,di,14,13,taster,SZ R2 links 2,sz_taster_r2_links_2,haus/io/wohnung/k1/di14,0.0
+wohnung,192.168.0.201,K1,di,15,14,taster,SZ R2 rechts 1,sz_taster_r2_rechts_1,haus/io/wohnung/k1/di15,0.0
+wohnung,192.168.0.201,K1,di,16,15,taster,SZ R2 rechts 2,sz_taster_r2_rechts_2,haus/io/wohnung/k1/di16,0.0
+wohnung,192.168.0.201,K2,di,1,16,taster,SZ H1 links 1,sz_taster_h1_links_1,haus/io/wohnung/k2/di1,0.0
+wohnung,192.168.0.201,K2,di,2,17,taster,SZ H1 links 2,sz_taster_h1_links_2,haus/io/wohnung/k2/di2,0.0
+wohnung,192.168.0.201,K2,di,3,18,taster,SZ H2 links 1,sz_taster_h2_links_1,haus/io/wohnung/k2/di3,0.0
+wohnung,192.168.0.201,K2,di,4,19,taster,SZ H2 links 2,sz_taster_h2_links_2,haus/io/wohnung/k2/di4,0.0
+wohnung,192.168.0.201,K2,di,5,20,taster,SZ H2 rechts 1,sz_taster_h2_rechts_1,haus/io/wohnung/k2/di5,0.0
+wohnung,192.168.0.201,K2,di,6,21,taster,SZ H2 rechts 2,sz_taster_h2_rechts_2,haus/io/wohnung/k2/di6,0.0
+wohnung,192.168.0.201,K2,di,7,22,taster,K1-H links 1,k1_h_taster_links_1,haus/io/wohnung/k2/di7,0.0
+wohnung,192.168.0.201,K2,di,8,23,taster,K1-H links 2,k1_h_taster_links_2,haus/io/wohnung/k2/di8,0.0
+wohnung,192.168.0.201,K2,di,9,24,taster,K1-H rechts 1,k1_h_taster_rechts_1,haus/io/wohnung/k2/di9,0.0
+wohnung,192.168.0.201,K2,di,10,25,taster,K1-H rechts 2,k1_h_taster_rechts_2,haus/io/wohnung/k2/di10,0.0
+wohnung,192.168.0.201,K2,di,11,26,taster,K1-B links 1,k1_b_taster_links_1,haus/io/wohnung/k2/di11,0.0
+wohnung,192.168.0.201,K2,di,12,27,taster,K1-B links 2,k1_b_taster_links_2,haus/io/wohnung/k2/di12,0.0
+wohnung,192.168.0.201,K2,di,13,28,taster,K1-B rechts 1,k1_b_taster_rechts_1,haus/io/wohnung/k2/di13,0.0
+wohnung,192.168.0.201,K2,di,14,29,taster,K1-B rechts 2,k1_b_taster_rechts_2,haus/io/wohnung/k2/di14,0.0
+wohnung,192.168.0.201,K2,di,15,30,taster,K2 H links 1,k2_taster_h_links_1,haus/io/wohnung/k2/di15,0.0
+wohnung,192.168.0.201,K2,di,16,31,taster,K2 H links 2,k2_taster_h_links_2,haus/io/wohnung/k2/di16,0.0
+wohnung,192.168.0.201,K3,di,1,32,taster,K2 H rechts 1,k2_taster_h_rechts_1,haus/io/wohnung/k3/di1,0.0
+wohnung,192.168.0.201,K3,di,2,33,taster,K2 H rechts 2,k2_taster_h_rechts_2,haus/io/wohnung/k3/di2,0.0
+wohnung,192.168.0.201,K3,di,3,34,taster,K2 B links 1,k2_taster_b_links_1,haus/io/wohnung/k3/di3,0.0
+wohnung,192.168.0.201,K3,di,4,35,taster,K2 B links 2,k2_taster_b_links_2,haus/io/wohnung/k3/di4,0.0
+wohnung,192.168.0.201,K3,di,5,36,taster,K2 B rechts 1,k2_taster_b_rechts_1,haus/io/wohnung/k3/di5,0.0
+wohnung,192.168.0.201,K3,di,6,37,taster,K2 B rechts 2,k2_taster_b_rechts_2,haus/io/wohnung/k3/di6,0.0
+wohnung,192.168.0.201,K3,di,7,38,taster,Ba H links 1,ba_taster_h_links_1,haus/io/wohnung/k3/di7,0.0
+wohnung,192.168.0.201,K3,di,8,39,taster,Ba H links 2,ba_taster_h_links_2,haus/io/wohnung/k3/di8,0.0
+wohnung,192.168.0.201,K3,di,9,40,taster,Ba H rechts 1,ba_taster_h_rechts_1,haus/io/wohnung/k3/di9,0.0
+wohnung,192.168.0.201,K3,di,10,41,taster,Ba H rechts 2,ba_taster_h_rechts_2,haus/io/wohnung/k3/di10,0.0
+wohnung,192.168.0.201,K3,di,11,42,taster,Ba S links 1,ba_taster_s_links_1,haus/io/wohnung/k3/di11,0.0
+wohnung,192.168.0.201,K3,di,12,43,taster,Ba S links 2,ba_taster_s_links_2,haus/io/wohnung/k3/di12,0.0
+wohnung,192.168.0.201,K3,di,13,44,taster,Ba S rechts 1,ba_taster_s_rechts_1,haus/io/wohnung/k3/di13,0.0
+wohnung,192.168.0.201,K3,di,14,45,taster,Ba S rechts 2,ba_taster_s_rechts_2,haus/io/wohnung/k3/di14,0.0
+wohnung,192.168.0.201,K3,di,15,46,taster,BÜr 1 links 1,buer_taster_1_links_1,haus/io/wohnung/k3/di15,0.0
+wohnung,192.168.0.201,K3,di,16,47,taster,BÜr 1 links 2,buer_taster_1_links_2,haus/io/wohnung/k3/di16,0.0
+wohnung,192.168.0.201,K4,di,1,48,taster,BÜr 1 rechts 1,buer_taster_1_rechts_1,haus/io/wohnung/k4/di1,0.0
+wohnung,192.168.0.201,K4,di,2,49,taster,BÜr 1 rechts 2,buer_taster_1_rechts_2,haus/io/wohnung/k4/di2,0.0
+wohnung,192.168.0.201,K4,di,3,50,taster,BÜg 1 links 1,bueg_taster_1_links_1,haus/io/wohnung/k4/di3,0.0
+wohnung,192.168.0.201,K4,di,4,51,taster,BÜg 1 links 2,bueg_taster_1_links_2,haus/io/wohnung/k4/di4,0.0
+wohnung,192.168.0.201,K4,di,5,52,taster,BÜg 1 rechts 1,bueg_taster_1_rechts_1,haus/io/wohnung/k4/di5,0.0
+wohnung,192.168.0.201,K4,di,6,53,taster,BÜg 1 rechts 2,bueg_taster_1_rechts_2,haus/io/wohnung/k4/di6,0.0
+wohnung,192.168.0.201,K4,di,7,54,taster,Kü 1S links 1,kue_taster_1s_links_1,haus/io/wohnung/k4/di7,0.0
+wohnung,192.168.0.201,K4,di,8,55,taster,Kü 1S links 2,kue_taster_1s_links_2,haus/io/wohnung/k4/di8,0.0
+wohnung,192.168.0.201,K4,di,9,56,taster,Kü 1S rechts 1,kue_taster_1s_rechts_1,haus/io/wohnung/k4/di9,0.0
+wohnung,192.168.0.201,K4,di,10,57,taster,Kü 1S rechts 2,kue_taster_1s_rechts_2,haus/io/wohnung/k4/di10,0.0
+wohnung,192.168.0.201,K4,di,11,58,taster,Kü 2F-L links 1,kue_taster_2f_l_links_1,haus/io/wohnung/k4/di11,0.0
+wohnung,192.168.0.201,K4,di,12,59,taster,Kü 2F-L links 2,kue_taster_2f_l_links_2,haus/io/wohnung/k4/di12,0.0
+wohnung,192.168.0.201,K4,di,13,60,taster,Kü 2F-L rechts 1,kue_taster_2f_l_rechts_1,haus/io/wohnung/k4/di13,0.0
+wohnung,192.168.0.201,K4,di,14,61,taster,Kü 2F-L rechts 2,kue_taster_2f_l_rechts_2,haus/io/wohnung/k4/di14,0.0
+wohnung,192.168.0.201,K4,di,15,62,taster,Kü 2F-R links 1,kue_taster_2f_r_links_1,haus/io/wohnung/k4/di15,0.0
+wohnung,192.168.0.201,K4,di,16,63,taster,Kü 2F-R links 2,kue_taster_2f_r_links_2,haus/io/wohnung/k4/di16,0.0
+wohnung,192.168.0.201,K5,di,1,64,taster,Kü 2F-R rechts 1,kue_taster_2f_r_rechts_1,haus/io/wohnung/k5/di1,0.0
+wohnung,192.168.0.201,K5,di,2,65,taster,Kü 2F-R rechts 2,kue_taster_2f_r_rechts_2,haus/io/wohnung/k5/di2,0.0
+wohnung,192.168.0.201,K5,di,3,66,taster,Kü 3I links 1,kue_taster_3i_links_1,haus/io/wohnung/k5/di3,0.0
+wohnung,192.168.0.201,K5,di,4,67,taster,Kü 3I links 2,kue_taster_3i_links_2,haus/io/wohnung/k5/di4,0.0
+wohnung,192.168.0.201,K5,di,5,68,taster,Kü 3I rechts 1,kue_taster_3i_rechts_1,haus/io/wohnung/k5/di5,0.0
+wohnung,192.168.0.201,K5,di,6,69,taster,Kü 3I rechts 2,kue_taster_3i_rechts_2,haus/io/wohnung/k5/di6,0.0
+wohnung,192.168.0.201,K5,di,7,70,taster,EZ 1L-O links 1,ez_taster_1l_o_links_1,haus/io/wohnung/k5/di7,0.0
+wohnung,192.168.0.201,K5,di,8,71,taster,EZ 1L-O links 2,ez_taster_1l_o_links_2,haus/io/wohnung/k5/di8,0.0
+wohnung,192.168.0.201,K5,di,9,72,taster,EZ 1L-O rechts 1,ez_taster_1l_o_rechts_1,haus/io/wohnung/k5/di9,0.0
+wohnung,192.168.0.201,K5,di,10,73,taster,EZ 1L-O rechts 2,ez_taster_1l_o_rechts_2,haus/io/wohnung/k5/di10,0.0
+wohnung,192.168.0.201,K5,di,11,74,taster,EZ 1L-M links 1,ez_taster_1l_m_links_1,haus/io/wohnung/k5/di11,0.0
+wohnung,192.168.0.201,K5,di,12,75,taster,EZ 1L-M links 2,ez_taster_1l_m_links_2,haus/io/wohnung/k5/di12,0.0
+wohnung,192.168.0.201,K5,di,13,76,taster,EZ 1L-M rechts 1,ez_taster_1l_m_rechts_1,haus/io/wohnung/k5/di13,0.0
+wohnung,192.168.0.201,K5,di,14,77,taster,EZ 1L-M rechts 2,ez_taster_1l_m_rechts_2,haus/io/wohnung/k5/di14,0.0
+wohnung,192.168.0.201,K5,di,15,78,taster,EZ 1L-U links 1,ez_taster_1l_u_links_1,haus/io/wohnung/k5/di15,0.0
+wohnung,192.168.0.201,K5,di,16,79,taster,EZ 1L-U links 2,ez_taster_1l_u_links_2,haus/io/wohnung/k5/di16,0.0
+wohnung,192.168.0.201,K6,di,1,80,taster,EZ 1L-U rechts 1,ez_taster_1l_u_rechts_1,haus/io/wohnung/k6/di1,0.0
+wohnung,192.168.0.201,K6,di,2,81,taster,EZ 1L-U rechts 2,ez_taster_1l_u_rechts_2,haus/io/wohnung/k6/di2,0.0
+wohnung,192.168.0.201,K6,di,3,82,taster,EZ 2T links 1,ez_taster_2t_links_1,haus/io/wohnung/k6/di3,0.0
+wohnung,192.168.0.201,K6,di,4,83,taster,EZ 2T links 2,ez_taster_2t_links_2,haus/io/wohnung/k6/di4,0.0
+wohnung,192.168.0.201,K6,di,5,84,taster,EZ 2T rechts 1,ez_taster_2t_rechts_1,haus/io/wohnung/k6/di5,0.0
+wohnung,192.168.0.201,K6,di,6,85,taster,EZ 2T rechts 2,ez_taster_2t_rechts_2,haus/io/wohnung/k6/di6,0.0
+wohnung,192.168.0.201,K6,di,7,86,taster,EZ 3B-R links 1,ez_taster_3b_r_links_1,haus/io/wohnung/k6/di7,0.0
+wohnung,192.168.0.201,K6,di,8,87,taster,EZ 3B-R links 2,ez_taster_3b_r_links_2,haus/io/wohnung/k6/di8,0.0
+wohnung,192.168.0.201,K6,di,9,88,taster,EZ 3B-R rechts 1,ez_taster_3b_r_rechts_1,haus/io/wohnung/k6/di9,0.0
+wohnung,192.168.0.201,K6,di,10,89,taster,EZ 3B-R rechts 2,ez_taster_3b_r_rechts_2,haus/io/wohnung/k6/di10,0.0
+wohnung,192.168.0.201,K6,di,11,90,taster,EZ 3B-L links 1,ez_taster_3b_l_links_1,haus/io/wohnung/k6/di11,0.0
+wohnung,192.168.0.201,K6,di,12,91,taster,EZ 3B-L links 2,ez_taster_3b_l_links_2,haus/io/wohnung/k6/di12,0.0
+wohnung,192.168.0.201,K6,di,13,92,taster,EZ 3B-L rechts 1,ez_taster_3b_l_rechts_1,haus/io/wohnung/k6/di13,0.0
+wohnung,192.168.0.201,K6,di,14,93,taster,EZ 3B-L rechts 2,ez_taster_3b_l_rechts_2,haus/io/wohnung/k6/di14,0.0
+wohnung,192.168.0.201,K6,di,15,94,taster,WZ 1Bür links 1,wz_taster_1buer_links_1,haus/io/wohnung/k6/di15,0.0
+wohnung,192.168.0.201,K6,di,16,95,taster,WZ 1Bür links 2,wz_taster_1buer_links_2,haus/io/wohnung/k6/di16,0.0
+wohnung,192.168.0.201,K7,di,1,96,taster,WZ 2Büg links 1,wz_taster_2bueg_links_1,haus/io/wohnung/k7/di1,0.0
+wohnung,192.168.0.201,K7,di,2,97,taster,WZ 2Büg links 2,wz_taster_2bueg_links_2,haus/io/wohnung/k7/di2,0.0
+wohnung,192.168.0.201,K7,di,3,98,taster,WZ 3T-O links 1,wz_taster_3t_o_links_1,haus/io/wohnung/k7/di3,0.0
+wohnung,192.168.0.201,K7,di,4,99,taster,WZ 3T-O links 2,wz_taster_3t_o_links_2,haus/io/wohnung/k7/di4,0.0
+wohnung,192.168.0.201,K7,di,5,100,taster,WZ 3T-O rechts 1,wz_taster_3t_o_rechts_1,haus/io/wohnung/k7/di5,0.0
+wohnung,192.168.0.201,K7,di,6,101,taster,WZ 3T-O rechts 2,wz_taster_3t_o_rechts_2,haus/io/wohnung/k7/di6,0.0
+wohnung,192.168.0.201,K7,di,7,102,taster,WZ 3T-U links 1,wz_taster_3t_u_links_1,haus/io/wohnung/k7/di7,0.0
+wohnung,192.168.0.201,K7,di,8,103,taster,WZ 3T-U links 2,wz_taster_3t_u_links_2,haus/io/wohnung/k7/di8,0.0
+wohnung,192.168.0.201,K7,di,9,104,taster,WZ 3T-U rechts 1,wz_taster_3t_u_rechts_1,haus/io/wohnung/k7/di9,0.0
+wohnung,192.168.0.201,K7,di,10,105,taster,WZ 3T-U rechts 2,wz_taster_3t_u_rechts_2,haus/io/wohnung/k7/di10,0.0
+wohnung,192.168.0.201,K7,di,11,106,taster,WZ 4C links 1,wz_taster_4c_links_1,haus/io/wohnung/k7/di11,0.0
+wohnung,192.168.0.201,K7,di,12,107,taster,WZ 4C links 2,wz_taster_4c_links_2,haus/io/wohnung/k7/di12,0.0
+wohnung,192.168.0.201,K7,di,13,108,taster,WZ 5K links 1,wz_taster_5k_links_1,haus/io/wohnung/k7/di13,0.0
+wohnung,192.168.0.201,K7,di,14,109,taster,WZ 5K links 2,wz_taster_5k_links_2,haus/io/wohnung/k7/di14,0.0
+wohnung,192.168.0.201,K7,di,15,110,taster,TE 1 links 1,te_taster_1_links_1,haus/io/wohnung/k7/di15,0.0
+wohnung,192.168.0.201,K7,di,16,111,taster,TE 1 links 2,te_taster_1_links_2,haus/io/wohnung/k7/di16,0.0
+wohnung,192.168.0.201,K8,di,1,112,taster,TE 1 rechts 1,te_taster_1_rechts_1,haus/io/wohnung/k8/di1,0.0
+wohnung,192.168.0.201,K8,di,2,113,taster,TE 1 rechts 2,te_taster_1_rechts_2,haus/io/wohnung/k8/di2,0.0
+wohnung,192.168.0.201,K8,di,3,114,kontakt,GA De Kontakt (K8.3),ga_kontakt_decke_k8_3,haus/io/wohnung/k8/di3,0.0
+wohnung,192.168.0.201,K8,di,4,115,kontakt,WZ De Kontakt (K8.4),wz_kontakt_decke_k8_4,haus/io/wohnung/k8/di4,0.0
+wohnung,192.168.0.201,K8,di,5,116,taster,WZ 4C rechts 1,wz_taster_4c_rechts_1,haus/io/wohnung/k8/di5,0.0
+wohnung,192.168.0.201,K8,di,6,117,taster,WZ 4C rechts 2,wz_taster_4c_rechts_2,haus/io/wohnung/k8/di6,0.0
+wohnung,192.168.0.201,K8,di,7,118,taster,EZ 1R-O links 1,ez_taster_1r_o_links_1,haus/io/wohnung/k8/di7,0.0
+wohnung,192.168.0.201,K8,di,8,119,taster,EZ 1R-O links 2,ez_taster_1r_o_links_2,haus/io/wohnung/k8/di8,0.0
+wohnung,192.168.0.201,K8,di,9,120,taster,EZ 1R-O rechts 1,ez_taster_1r_o_rechts_1,haus/io/wohnung/k8/di9,0.0
+wohnung,192.168.0.201,K8,di,10,121,taster,EZ 1R-O rechts 2,ez_taster_1r_o_rechts_2,haus/io/wohnung/k8/di10,0.0
+wohnung,192.168.0.201,K8,di,11,122,taster,EZ 1R-M links 1,ez_taster_1r_m_links_1,haus/io/wohnung/k8/di11,0.0
+wohnung,192.168.0.201,K8,di,12,123,taster,EZ 1R-M links 2,ez_taster_1r_m_links_2,haus/io/wohnung/k8/di12,0.0
+wohnung,192.168.0.201,K8,di,13,124,taster,EZ 1R-M rechts 1,ez_taster_1r_m_rechts_1,haus/io/wohnung/k8/di13,0.0
+wohnung,192.168.0.201,K8,di,14,125,taster,EZ 1R-M rechts 2,ez_taster_1r_m_rechts_2,haus/io/wohnung/k8/di14,0.0
+wohnung,192.168.0.201,K8,di,15,126,taster,EZ 1R-U links 1,ez_taster_1r_u_links_1,haus/io/wohnung/k8/di15,0.0
+wohnung,192.168.0.201,K8,di,16,127,taster,EZ 1R-U links 2,ez_taster_1r_u_links_2,haus/io/wohnung/k8/di16,0.0
+wohnung,192.168.0.201,K9,di,1,128,taster,EZ 1R-U rechts 1,ez_taster_1r_u_rechts_1,haus/io/wohnung/k9/di1,0.0
+wohnung,192.168.0.201,K9,di,2,129,taster,EZ 1R-U rechts 2,ez_taster_1r_u_rechts_2,haus/io/wohnung/k9/di2,0.0
+wohnung,192.168.0.201,K9,di,3,130,taster,WZ 5K rechts 1,wz_taster_5k_rechts_1,haus/io/wohnung/k9/di3,0.0
+wohnung,192.168.0.201,K9,di,4,131,taster,WZ 5K rechts 2,wz_taster_5k_rechts_2,haus/io/wohnung/k9/di4,0.0
+wohnung,192.168.0.201,K9,di,5,132,frei,Wago Wohnung K9 DI5 (frei),io_wohnung_k9_di5,haus/io/wohnung/k9/di5,0.0
+wohnung,192.168.0.201,K9,di,6,133,frei,Wago Wohnung K9 DI6 (frei),io_wohnung_k9_di6,haus/io/wohnung/k9/di6,0.0
+wohnung,192.168.0.201,K9,di,7,134,frei,Wago Wohnung K9 DI7 (frei),io_wohnung_k9_di7,haus/io/wohnung/k9/di7,0.0
+wohnung,192.168.0.201,K9,di,8,135,frei,Wago Wohnung K9 DI8 (frei),io_wohnung_k9_di8,haus/io/wohnung/k9/di8,0.0
+wohnung,192.168.0.201,K10,do,1,0,heizventil,SZ Heating logic (K10.1),ausgang_sz_heating_logic_k10_1,haus/io/wohnung/k10/do1,0.0
+wohnung,192.168.0.201,K10,do,2,1,heizventil,K1 Heating logic (K10.2),ausgang_k1_heating_logic_k10_2,haus/io/wohnung/k10/do2,0.0
+wohnung,192.168.0.201,K10,do,3,2,heizventil,K2 Heating logic (K10.3),ausgang_k2_heating_logic_k10_3,haus/io/wohnung/k10/do3,0.0
+wohnung,192.168.0.201,K10,do,4,3,heizventil,BÜr Heating logic (K10.4),ausgang_buer_heating_logic_k10_4,haus/io/wohnung/k10/do4,0.0
+wohnung,192.168.0.201,K10,do,5,4,heizventil,BÜg Heating logic (K10.5),ausgang_bueg_heating_logic_k10_5,haus/io/wohnung/k10/do5,0.0
+wohnung,192.168.0.201,K10,do,6,5,heizventil,KÜ Heating logic (K10.6),ausgang_kue_heating_logic_k10_6,haus/io/wohnung/k10/do6,0.0
+wohnung,192.168.0.201,K10,do,7,6,heizventil,EZ Heating logic (K10.7),ausgang_ez_heating_logic_k10_7,haus/io/wohnung/k10/do7,0.0
+wohnung,192.168.0.201,K10,do,8,7,heizventil,WZ Heating logic (K10.8),ausgang_wz_heating_logic_k10_8,haus/io/wohnung/k10/do8,0.0
+wohnung,192.168.0.201,K10,do,9,8,heizventil,TE Heating logic (K10.9),ausgang_te_heating_logic_k10_9,haus/io/wohnung/k10/do9,0.0
+wohnung,192.168.0.201,K10,do,10,9,heizventil,PA Heating logic (K10.10),ausgang_pa_heating_logic_k10_10,haus/io/wohnung/k10/do10,0.0
+wohnung,192.168.0.201,K10,do,11,10,heizventil,WE Heating logic (K10.11),ausgang_we_heating_logic_k10_11,haus/io/wohnung/k10/do11,0.0
+wohnung,192.168.0.201,K10,do,12,11,licht,SZ Licht Bett links (K10.12),ausgang_sz_licht_bett_links_k10_12,haus/io/wohnung/k10/do12,0.0
+wohnung,192.168.0.201,K10,do,13,12,licht,SZ Licht Bett rechts (K10.13),ausgang_sz_licht_bett_rechts_k10_13,haus/io/wohnung/k10/do13,0.0
+wohnung,192.168.0.201,K10,do,14,13,licht,WCö Dimlight (K10.14),ausgang_wcoe_dimlight_k10_14,haus/io/wohnung/k10/do14,0.0
+wohnung,192.168.0.201,K10,do,15,14,licht,WZ Licht Gang (K10.15),ausgang_wz_licht_gang_k10_15,haus/io/wohnung/k10/do15,0.0
+wohnung,192.168.0.201,K10,do,16,15,licht,BÜr Dimlight (K10.16),ausgang_buer_dimlight_k10_16,haus/io/wohnung/k10/do16,0.0
+wohnung,192.168.0.201,K11,do,1,16,licht,BÜg Dimlight (K11.1),ausgang_bueg_dimlight_k11_1,haus/io/wohnung/k11/do1,0.0
+wohnung,192.168.0.201,K11,do,2,17,licht,KÜ Licht Decke (K11.2),ausgang_kue_licht_decke_k11_2,haus/io/wohnung/k11/do2,0.0
+wohnung,192.168.0.201,K11,do,3,18,licht,KÜ Spot Decke (K11.3),ausgang_kue_spot_decke_k11_3,haus/io/wohnung/k11/do3,0.0
+wohnung,192.168.0.201,K11,do,4,19,licht,BA Licht Spiegel rechts (K11.4),ausgang_ba_licht_spiegel_rechts_k11_4,haus/io/wohnung/k11/do4,0.0
+wohnung,192.168.0.201,K11,do,5,20,licht,BA Licht Spiegel links (K11.5),ausgang_ba_licht_spiegel_links_k11_5,haus/io/wohnung/k11/do5,0.0
+wohnung,192.168.0.201,K11,do,6,21,tueroeffner,Glocke (K11.6),ausgang_glocke_k11_6,haus/io/wohnung/k11/do6,0.0
+wohnung,192.168.0.201,K11,do,7,22,licht,EZ Licht Decke / WZ Decke (K11.7),ausgang_ez_licht_decke_wz_decke_k11_7,haus/io/wohnung/k11/do7,0.0
+wohnung,192.168.0.201,K11,do,8,23,frei,Wago Wohnung K11 DO8 (frei),io_wohnung_k11_do8,haus/io/wohnung/k11/do8,0.0
+wohnung,192.168.0.201,K11,do,9,24,frei,Wago Wohnung K11 DO9 (frei),io_wohnung_k11_do9,haus/io/wohnung/k11/do9,0.0
+wohnung,192.168.0.201,K11,do,10,25,frei,Wago Wohnung K11 DO10 (frei),io_wohnung_k11_do10,haus/io/wohnung/k11/do10,0.0
+wohnung,192.168.0.201,K11,do,11,26,frei,Wago Wohnung K11 DO11 (frei),io_wohnung_k11_do11,haus/io/wohnung/k11/do11,0.0
+wohnung,192.168.0.201,K11,do,12,27,frei,Wago Wohnung K11 DO12 (frei),io_wohnung_k11_do12,haus/io/wohnung/k11/do12,0.0
+wohnung,192.168.0.201,K11,do,13,28,frei,Wago Wohnung K11 DO13 (frei),io_wohnung_k11_do13,haus/io/wohnung/k11/do13,0.0
+wohnung,192.168.0.201,K11,do,14,29,frei,Wago Wohnung K11 DO14 (frei),io_wohnung_k11_do14,haus/io/wohnung/k11/do14,0.0
+wohnung,192.168.0.201,K11,do,15,30,frei,Wago Wohnung K11 DO15 (frei),io_wohnung_k11_do15,haus/io/wohnung/k11/do15,0.0
+wohnung,192.168.0.201,K11,do,16,31,frei,Wago Wohnung K11 DO16 (frei),io_wohnung_k11_do16,haus/io/wohnung/k11/do16,0.0
+wohnung,192.168.0.201,K12,ai,1,0,temperatur,SZ Temperatur,sz_temperatur,haus/io/wohnung/k12/ai1,-1.0
+wohnung,192.168.0.201,K12,ai,2,1,temperatur,K1 Temperatur,k1_temperatur,haus/io/wohnung/k12/ai2,0.0
+wohnung,192.168.0.201,K12,ai,3,2,temperatur,K2 Temperatur,k2_temperatur,haus/io/wohnung/k12/ai3,0.0
+wohnung,192.168.0.201,K12,ai,4,3,temperatur,BÜr Temperatur,buer_temperatur,haus/io/wohnung/k12/ai4,-2.0
+wohnung,192.168.0.201,K13,ai,1,4,temperatur,BÜg Temperatur,bueg_temperatur,haus/io/wohnung/k13/ai1,-2.0
+wohnung,192.168.0.201,K13,ai,2,5,temperatur,KÜ Temperatur,kue_temperatur,haus/io/wohnung/k13/ai2,0.0
+wohnung,192.168.0.201,K13,ai,3,6,temperatur,EZ Temperatur,ez_temperatur,haus/io/wohnung/k13/ai3,0.0
+wohnung,192.168.0.201,K13,ai,4,7,temperatur,WZ Temperatur,wz_temperatur,haus/io/wohnung/k13/ai4,0.0
+wohnung,192.168.0.201,K14,di,1,136,eingang,WCp (K14.1),wcp_eingang_k14_1,haus/io/wohnung/k14/di1,0.0
+wohnung,192.168.0.201,K14,di,2,137,eingang,Wcö (K14.2),wcoe_eingang_k14_2,haus/io/wohnung/k14/di2,0.0
+wohnung,192.168.0.201,K15,do,1,32,raffstore,SZ Raff SO (K15.1),ausgang_sz_raff_so_k15_1,haus/io/wohnung/k15/do1,0.0
+wohnung,192.168.0.201,K15,do,2,33,raffstore,SZ Raff SO (K15.2),ausgang_sz_raff_so_k15_2,haus/io/wohnung/k15/do2,0.0
+wohnung,192.168.0.201,K16,do,1,34,raffstore,K1 Raff SO (K16.1),ausgang_k1_raff_so_k16_1,haus/io/wohnung/k16/do1,0.0
+wohnung,192.168.0.201,K16,do,2,35,raffstore,K1 Raff SO (K16.2),ausgang_k1_raff_so_k16_2,haus/io/wohnung/k16/do2,0.0
+wohnung,192.168.0.201,K17,do,1,36,raffstore,K1 Raff SW (K17.1),ausgang_k1_raff_sw_k17_1,haus/io/wohnung/k17/do1,0.0
+wohnung,192.168.0.201,K17,do,2,37,raffstore,K1 Raff SW (K17.2),ausgang_k1_raff_sw_k17_2,haus/io/wohnung/k17/do2,0.0
+wohnung,192.168.0.201,K18,do,1,38,raffstore,K2 Raff S (K18.1),ausgang_k2_raff_s_k18_1,haus/io/wohnung/k18/do1,0.0
+wohnung,192.168.0.201,K18,do,2,39,raffstore,K2 Raff S (K18.2),ausgang_k2_raff_s_k18_2,haus/io/wohnung/k18/do2,0.0
+wohnung,192.168.0.201,K19,do,1,40,raffstore,WZ Raff S (K19.1),ausgang_wz_raff_s_k19_1,haus/io/wohnung/k19/do1,0.0
+wohnung,192.168.0.201,K19,do,2,41,raffstore,WZ Raff S (K19.2),ausgang_wz_raff_s_k19_2,haus/io/wohnung/k19/do2,0.0
+wohnung,192.168.0.201,K20,do,1,42,raffstore,EZ Raff SO (K20.1),ausgang_ez_raff_so_k20_1,haus/io/wohnung/k20/do1,0.0
+wohnung,192.168.0.201,K20,do,2,43,raffstore,EZ Raff SO (K20.2),ausgang_ez_raff_so_k20_2,haus/io/wohnung/k20/do2,0.0
+wohnung,192.168.0.201,K21,do,1,44,raffstore,EZ Raff SW (K21.1),ausgang_ez_raff_sw_k21_1,haus/io/wohnung/k21/do1,0.0
+wohnung,192.168.0.201,K21,do,2,45,raffstore,EZ Raff SW (K21.2),ausgang_ez_raff_sw_k21_2,haus/io/wohnung/k21/do2,0.0
+wohnung,192.168.0.201,K22,do,1,46,raffstore,EZ Raff SW Tür (K22.1),ausgang_ez_raff_sw_tuer_k22_1,haus/io/wohnung/k22/do1,0.0
+wohnung,192.168.0.201,K22,do,2,47,raffstore,EZ Raff SW Tür (K22.2),ausgang_ez_raff_sw_tuer_k22_2,haus/io/wohnung/k22/do2,0.0
+wohnung,192.168.0.201,K23,do,1,48,raffstore,KÜ Raff SW (K23.1),ausgang_kue_raff_sw_k23_1,haus/io/wohnung/k23/do1,0.0
+wohnung,192.168.0.201,K23,do,2,49,raffstore,KÜ Raff SW (K23.2),ausgang_kue_raff_sw_k23_2,haus/io/wohnung/k23/do2,0.0
+wohnung,192.168.0.201,K24,do,1,50,raffstore,KÜ Raff NW (K24.1),ausgang_kue_raff_nw_k24_1,haus/io/wohnung/k24/do1,0.0
+wohnung,192.168.0.201,K24,do,2,51,raffstore,KÜ Raff NW (K24.2),ausgang_kue_raff_nw_k24_2,haus/io/wohnung/k24/do2,0.0
+garage,192.168.0.230,K50,di,1,0,taster,GA Vo-O links 1,ga_taster_vo_o_links_1,haus/io/garage/k50/di1,0.0
+garage,192.168.0.230,K50,di,2,1,taster,GA Vo-O links 2,ga_taster_vo_o_links_2,haus/io/garage/k50/di2,0.0
+garage,192.168.0.230,K50,di,3,2,taster,GA Vo-O rechts 1,ga_taster_vo_o_rechts_1,haus/io/garage/k50/di3,0.0
+garage,192.168.0.230,K50,di,4,3,taster,GA Vo-O rechts 2,ga_taster_vo_o_rechts_2,haus/io/garage/k50/di4,0.0
+garage,192.168.0.230,K50,di,5,4,taster,GA Vo-U links 1,ga_taster_vo_u_links_1,haus/io/garage/k50/di5,0.0
+garage,192.168.0.230,K50,di,6,5,taster,GA Vo-U links 2,ga_taster_vo_u_links_2,haus/io/garage/k50/di6,0.0
+garage,192.168.0.230,K50,di,7,6,taster,GA Vo-U rechts 1,ga_taster_vo_u_rechts_1,haus/io/garage/k50/di7,0.0
+garage,192.168.0.230,K50,di,8,7,taster,GA Vo-U rechts 2,ga_taster_vo_u_rechts_2,haus/io/garage/k50/di8,0.0
+garage,192.168.0.230,K50,di,9,8,taster,GA Hi-O links 1,ga_taster_hi_o_links_1,haus/io/garage/k50/di9,0.0
+garage,192.168.0.230,K50,di,10,9,taster,GA Hi-O links 2,ga_taster_hi_o_links_2,haus/io/garage/k50/di10,0.0
+garage,192.168.0.230,K50,di,11,10,taster,GA Hi-O rechts 1,ga_taster_hi_o_rechts_1,haus/io/garage/k50/di11,0.0
+garage,192.168.0.230,K50,di,12,11,taster,GA Hi-O rechts 2,ga_taster_hi_o_rechts_2,haus/io/garage/k50/di12,0.0
+garage,192.168.0.230,K50,di,13,12,taster,GA Hi-U links 1,ga_taster_hi_u_links_1,haus/io/garage/k50/di13,0.0
+garage,192.168.0.230,K50,di,14,13,taster,GA Hi-U links 2,ga_taster_hi_u_links_2,haus/io/garage/k50/di14,0.0
+garage,192.168.0.230,K50,di,15,14,taster,GA Hi-U rechts 1,ga_taster_hi_u_rechts_1,haus/io/garage/k50/di15,0.0
+garage,192.168.0.230,K50,di,16,15,taster,GA Hi-U rechts 2,ga_taster_hi_u_rechts_2,haus/io/garage/k50/di16,0.0
+garage,192.168.0.230,K51,di,1,16,taster,GA PA-O links 1,ga_taster_pa_o_links_1,haus/io/garage/k51/di1,0.0
+garage,192.168.0.230,K51,di,2,17,taster,GA PA-O links 2,ga_taster_pa_o_links_2,haus/io/garage/k51/di2,0.0
+garage,192.168.0.230,K51,di,3,18,taster,GA PA-O rechts 1,ga_taster_pa_o_rechts_1,haus/io/garage/k51/di3,0.0
+garage,192.168.0.230,K51,di,4,19,taster,GA PA-O rechts 2,ga_taster_pa_o_rechts_2,haus/io/garage/k51/di4,0.0
+garage,192.168.0.230,K51,di,5,20,taster,GA PA-U links 1,ga_taster_pa_u_links_1,haus/io/garage/k51/di5,0.0
+garage,192.168.0.230,K51,di,6,21,taster,GA PA-U links 2,ga_taster_pa_u_links_2,haus/io/garage/k51/di6,0.0
+garage,192.168.0.230,K51,di,7,22,taster,GA PA-U rechts 1,ga_taster_pa_u_rechts_1,haus/io/garage/k51/di7,0.0
+garage,192.168.0.230,K51,di,8,23,taster,GA PA-U rechts 2,ga_taster_pa_u_rechts_2,haus/io/garage/k51/di8,0.0
+garage,192.168.0.230,K51,di,9,24,taster,WE 1 links 1,we_taster_1_links_1,haus/io/garage/k51/di9,0.0
+garage,192.168.0.230,K51,di,10,25,taster,WE 1 links 2,we_taster_1_links_2,haus/io/garage/k51/di10,0.0
+garage,192.168.0.230,K51,di,11,26,taster,WE 1 rechts 1,we_taster_1_rechts_1,haus/io/garage/k51/di11,0.0
+garage,192.168.0.230,K51,di,12,27,taster,WE 1 rechts 2,we_taster_1_rechts_2,haus/io/garage/k51/di12,0.0
+garage,192.168.0.230,K51,di,13,28,taster,PA VR-O links 1,pa_taster_vr_o_links_1,haus/io/garage/k51/di13,0.0
+garage,192.168.0.230,K51,di,14,29,taster,PA VR-O links 2,pa_taster_vr_o_links_2,haus/io/garage/k51/di14,0.0
+garage,192.168.0.230,K51,di,15,30,taster,PA VR-U links 1,pa_taster_vr_u_links_1,haus/io/garage/k51/di15,0.0
+garage,192.168.0.230,K51,di,16,31,taster,PA VR-U links 2,pa_taster_vr_u_links_2,haus/io/garage/k51/di16,0.0
+garage,192.168.0.230,K52,di,1,32,taster,PA VR-U rechts 1,pa_taster_vr_u_rechts_1,haus/io/garage/k52/di1,0.0
+garage,192.168.0.230,K52,di,2,33,taster,PA VR-U rechts 2,pa_taster_vr_u_rechts_2,haus/io/garage/k52/di2,0.0
+garage,192.168.0.230,K52,di,3,34,taster,PA BA-L links 1,pa_taster_ba_l_links_1,haus/io/garage/k52/di3,0.0
+garage,192.168.0.230,K52,di,4,35,taster,PA BA-L links 2,pa_taster_ba_l_links_2,haus/io/garage/k52/di4,0.0
+garage,192.168.0.230,K52,di,5,36,taster,PA BA-R links 1,pa_taster_ba_r_links_1,haus/io/garage/k52/di5,0.0
+garage,192.168.0.230,K52,di,6,37,taster,PA BA-R links 2,pa_taster_ba_r_links_2,haus/io/garage/k52/di6,0.0
+garage,192.168.0.230,K52,di,7,38,taster,PA BA-R rechts 1,pa_taster_ba_r_rechts_1,haus/io/garage/k52/di7,0.0
+garage,192.168.0.230,K52,di,8,39,taster,PA BA-R rechts 2,pa_taster_ba_r_rechts_2,haus/io/garage/k52/di8,0.0
+garage,192.168.0.230,K52,di,9,40,taster,PA GA-O links 1,pa_taster_ga_o_links_1,haus/io/garage/k52/di9,0.0
+garage,192.168.0.230,K52,di,10,41,taster,PA GA-O links 2,pa_taster_ga_o_links_2,haus/io/garage/k52/di10,0.0
+garage,192.168.0.230,K52,di,11,42,taster,PA GA-U links 1,pa_taster_ga_u_links_1,haus/io/garage/k52/di11,0.0
+garage,192.168.0.230,K52,di,12,43,taster,PA GA-U links 2,pa_taster_ga_u_links_2,haus/io/garage/k52/di12,0.0
+garage,192.168.0.230,K52,di,13,44,taster,PA GA-U rechts 1,pa_taster_ga_u_rechts_1,haus/io/garage/k52/di13,0.0
+garage,192.168.0.230,K52,di,14,45,taster,PA GA-U rechts 2,pa_taster_ga_u_rechts_2,haus/io/garage/k52/di14,0.0
+garage,192.168.0.230,K52,di,15,46,taster,TE 1 links 1,te_taster_1_links_1_2,haus/io/garage/k52/di15,0.0
+garage,192.168.0.230,K52,di,16,47,taster,TE 1 links 2,te_taster_1_links_2_2,haus/io/garage/k52/di16,0.0
+garage,192.168.0.230,K53,di,1,48,taster,VR TÜ links 1,vr_taster_tue_links_1,haus/io/garage/k53/di1,0.0
+garage,192.168.0.230,K53,di,2,49,taster,VR TÜ links 2,vr_taster_tue_links_2,haus/io/garage/k53/di2,0.0
+garage,192.168.0.230,K53,di,3,50,kontakt,VR De Kontakt (K53.3),vr_kontakt_decke_k53_3,haus/io/garage/k53/di3,0.0
+garage,192.168.0.230,K53,di,4,51,kontakt,Aus Sü Kontakt (K53.4),aus_kontakt_sue_k53_4,haus/io/garage/k53/di4,0.0
+garage,192.168.0.230,K53,di,5,52,kontakt,Aus EZ Kontakt (K53.5),aus_kontakt_ez_k53_5,haus/io/garage/k53/di5,0.0
+garage,192.168.0.230,K53,di,6,53,kontakt,Aus Tür Kontakt (K53.6),aus_kontakt_tuer_k53_6,haus/io/garage/k53/di6,0.0
+garage,192.168.0.230,K53,di,7,54,kontakt,WE Fen Kontakt (K53.7),we_kontakt_fenster_k53_7,haus/io/garage/k53/di7,0.0
+garage,192.168.0.230,K53,di,8,55,kontakt,TE Fen Kontakt (K53.8),te_kontakt_fenster_k53_8,haus/io/garage/k53/di8,0.0
+garage,192.168.0.230,K53,di,9,56,kontakt,BA Fen Kontakt (K53.9),ba_kontakt_fenster_k53_9,haus/io/garage/k53/di9,0.0
+garage,192.168.0.230,K53,di,10,57,kontakt,SR Fen Kontakt (K53.10),sr_kontakt_fenster_k53_10,haus/io/garage/k53/di10,0.0
+garage,192.168.0.230,K53,di,11,58,kontakt,SZ Fen Kontakt (K53.11),sz_kontakt_fenster_k53_11,haus/io/garage/k53/di11,0.0
+garage,192.168.0.230,K53,di,12,59,kontakt,K1 Fen Kontakt (K53.12),k1_kontakt_fenster_k53_12,haus/io/garage/k53/di12,0.0
+garage,192.168.0.230,K53,di,13,60,kontakt,K1 Fen Kontakt (K53.13),k1_kontakt_fenster_k53_13,haus/io/garage/k53/di13,0.0
+garage,192.168.0.230,K53,di,14,61,kontakt,K2 Fen Kontakt (K53.14),k2_kontakt_fenster_k53_14,haus/io/garage/k53/di14,0.0
+garage,192.168.0.230,K53,di,15,62,kontakt,WZ Fen Kontakt (K53.15),wz_kontakt_fenster_k53_15,haus/io/garage/k53/di15,0.0
+garage,192.168.0.230,K53,di,16,63,kontakt,EZ Fen Kontakt (K53.16),ez_kontakt_fenster_k53_16,haus/io/garage/k53/di16,0.0
+garage,192.168.0.230,K54,di,1,64,kontakt,EZ Fen Kontakt (K54.1),ez_kontakt_fenster_k54_1,haus/io/garage/k54/di1,0.0
+garage,192.168.0.230,K54,di,2,65,kontakt,EZ Tür Kontakt (K54.2),ez_kontakt_tuer_k54_2,haus/io/garage/k54/di2,0.0
+garage,192.168.0.230,K54,di,3,66,kontakt,KÜ Fen Kontakt (K54.3),kue_kontakt_fenster_k54_3,haus/io/garage/k54/di3,0.0
+garage,192.168.0.230,K54,di,4,67,kontakt,KÜ Fen Kontakt (K54.4),kue_kontakt_fenster_k54_4,haus/io/garage/k54/di4,0.0
+garage,192.168.0.230,K54,di,5,68,kontakt,BÜg Fen Kontakt (K54.5),bueg_kontakt_fenster_k54_5,haus/io/garage/k54/di5,0.0
+garage,192.168.0.230,K54,di,6,69,kontakt,BÜr Fen Kontakt (K54.6),buer_kontakt_fenster_k54_6,haus/io/garage/k54/di6,0.0
+garage,192.168.0.230,K54,di,7,70,kontakt,VR Fen Kontakt (K54.7),vr_kontakt_fenster_k54_7,haus/io/garage/k54/di7,0.0
+garage,192.168.0.230,K54,di,8,71,kontakt,PA Fen Kontakt (K54.8),pa_kontakt_fenster_k54_8,haus/io/garage/k54/di8,0.0
+garage,192.168.0.230,K54,di,9,72,kontakt,GA Tür Kontakt (K54.9),ga_kontakt_tuer_k54_9,haus/io/garage/k54/di9,0.0
+garage,192.168.0.230,K54,di,10,73,kontakt,GA Tor Kontakt (K54.10),ga_kontakt_tor_k54_10,haus/io/garage/k54/di10,0.0
+garage,192.168.0.230,K54,di,11,74,kontakt,GA Tor Kontakt (K54.11),ga_kontakt_tor_k54_11,haus/io/garage/k54/di11,0.0
+garage,192.168.0.230,K54,di,12,75,kontakt,GA Tür Kontakt (K54.12),ga_kontakt_tuer_k54_12,haus/io/garage/k54/di12,0.0
+garage,192.168.0.230,K54,di,13,76,eingang,Haus (K54.13),haus_eingang_k54_13,haus/io/garage/k54/di13,0.0
+garage,192.168.0.230,K54,di,14,77,eingang,Haus (K54.14),haus_eingang_k54_14,haus/io/garage/k54/di14,0.0
+garage,192.168.0.230,K54,di,15,78,eingang,Haus (K54.15),haus_eingang_k54_15,haus/io/garage/k54/di15,0.0
+garage,192.168.0.230,K54,di,16,79,kontakt,Aus Tor Kontakt (K54.16),aus_kontakt_tor_k54_16,haus/io/garage/k54/di16,0.0
+garage,192.168.0.230,K55,di,1,80,frei,Wago Garage K55 DI1 (frei),io_garage_k55_di1,haus/io/garage/k55/di1,0.0
+garage,192.168.0.230,K55,di,2,81,frei,Wago Garage K55 DI2 (frei),io_garage_k55_di2,haus/io/garage/k55/di2,0.0
+garage,192.168.0.230,K55,di,3,82,frei,Wago Garage K55 DI3 (frei),io_garage_k55_di3,haus/io/garage/k55/di3,0.0
+garage,192.168.0.230,K55,di,4,83,frei,Wago Garage K55 DI4 (frei),io_garage_k55_di4,haus/io/garage/k55/di4,0.0
+garage,192.168.0.230,K55,di,5,84,frei,Wago Garage K55 DI5 (frei),io_garage_k55_di5,haus/io/garage/k55/di5,0.0
+garage,192.168.0.230,K55,di,6,85,frei,Wago Garage K55 DI6 (frei),io_garage_k55_di6,haus/io/garage/k55/di6,0.0
+garage,192.168.0.230,K55,di,7,86,frei,Wago Garage K55 DI7 (frei),io_garage_k55_di7,haus/io/garage/k55/di7,0.0
+garage,192.168.0.230,K55,di,8,87,frei,Wago Garage K55 DI8 (frei),io_garage_k55_di8,haus/io/garage/k55/di8,0.0
+garage,192.168.0.230,K56,do,1,0,licht,Ga Hauptlicht (K56.1),ausgang_ga_hauptlicht_k56_1,haus/io/garage/k56/do1,0.0
+garage,192.168.0.230,K56,do,2,1,licht,GA Gehlicht (K56.2),ausgang_ga_gehlicht_k56_2,haus/io/garage/k56/do2,0.0
+garage,192.168.0.230,K56,do,3,2,licht,WE Licht Decke (K56.3),ausgang_we_licht_decke_k56_3,haus/io/garage/k56/do3,0.0
+garage,192.168.0.230,K56,do,4,3,licht,PA Light Decke (K56.4),ausgang_pa_light_decke_k56_4,haus/io/garage/k56/do4,0.0
+garage,192.168.0.230,K56,do,5,4,licht,TE Licht Decke (K56.5),ausgang_te_licht_decke_k56_5,haus/io/garage/k56/do5,0.0
+garage,192.168.0.230,K56,do,6,5,licht,VR Dimlight (K56.6),ausgang_vr_dimlight_k56_6,haus/io/garage/k56/do6,0.0
+garage,192.168.0.230,K56,do,7,6,licht,[A] Ost Dimlight (K56.7),ausgang_a_ost_dimlight_k56_7,haus/io/garage/k56/do7,0.0
+garage,192.168.0.230,K56,do,8,7,licht,[A] Tor Dimlight (K56.8),ausgang_a_tor_dimlight_k56_8,haus/io/garage/k56/do8,0.0
+garage,192.168.0.230,K56,do,9,8,licht,[A] Eingang Dimlight (K56.9),ausgang_a_eingang_dimlight_k56_9,haus/io/garage/k56/do9,0.0
+garage,192.168.0.230,K56,do,10,9,licht,[A] Esszimmer Dimlight (K56.10),ausgang_a_esszimmer_dimlight_k56_10,haus/io/garage/k56/do10,0.0
+garage,192.168.0.230,K56,do,11,10,licht,[A] Terrasse L.R. Dimlight (K56.11),ausgang_a_terrasse_l_r_dimlight_k56_11,haus/io/garage/k56/do11,0.0
+garage,192.168.0.230,K56,do,12,11,ausgang,GA R12 (K56.12),ausgang_ga_k56_12,haus/io/garage/k56/do12,0.0
+garage,192.168.0.230,K56,do,13,12,ausgang,GA R13 (K56.13),ausgang_ga_k56_13,haus/io/garage/k56/do13,0.0
+garage,192.168.0.230,K56,do,14,13,ausgang,VR R14 (K56.14),ausgang_vr_k56_14,haus/io/garage/k56/do14,0.0
+garage,192.168.0.230,K56,do,15,14,ausgang,Aus R15 (K56.15),ausgang_aus_k56_15,haus/io/garage/k56/do15,0.0
+garage,192.168.0.230,K56,do,16,15,licht,[A] Terrasse M Dimlight (K56.16),ausgang_a_terrasse_m_dimlight_k56_16,haus/io/garage/k56/do16,0.0
+garage,192.168.0.230,K57,do,1,16,wp-sgready,Wärmepumpe Anheben (K57.1),ausgang_waermepumpe_anheben_k57_1,haus/io/garage/k57/do1,0.0
+garage,192.168.0.230,K57,do,2,17,frei,Wago Garage K57 DO2 (frei),io_garage_k57_do2,haus/io/garage/k57/do2,0.0
+garage,192.168.0.230,K57,do,3,18,frei,Wago Garage K57 DO3 (frei),io_garage_k57_do3,haus/io/garage/k57/do3,0.0
+garage,192.168.0.230,K57,do,4,19,frei,Wago Garage K57 DO4 (frei),io_garage_k57_do4,haus/io/garage/k57/do4,0.0
+garage,192.168.0.230,K57,do,5,20,frei,Wago Garage K57 DO5 (frei),io_garage_k57_do5,haus/io/garage/k57/do5,0.0
+garage,192.168.0.230,K57,do,6,21,frei,Wago Garage K57 DO6 (frei),io_garage_k57_do6,haus/io/garage/k57/do6,0.0
+garage,192.168.0.230,K57,do,7,22,frei,Wago Garage K57 DO7 (frei),io_garage_k57_do7,haus/io/garage/k57/do7,0.0
+garage,192.168.0.230,K57,do,8,23,frei,Wago Garage K57 DO8 (frei),io_garage_k57_do8,haus/io/garage/k57/do8,0.0
+garage,192.168.0.230,K57,do,9,24,frei,Wago Garage K57 DO9 (frei),io_garage_k57_do9,haus/io/garage/k57/do9,0.0
+garage,192.168.0.230,K57,do,10,25,frei,Wago Garage K57 DO10 (frei),io_garage_k57_do10,haus/io/garage/k57/do10,0.0
+garage,192.168.0.230,K57,do,11,26,frei,Wago Garage K57 DO11 (frei),io_garage_k57_do11,haus/io/garage/k57/do11,0.0
+garage,192.168.0.230,K57,do,12,27,frei,Wago Garage K57 DO12 (frei),io_garage_k57_do12,haus/io/garage/k57/do12,0.0
+garage,192.168.0.230,K57,do,13,28,frei,Wago Garage K57 DO13 (frei),io_garage_k57_do13,haus/io/garage/k57/do13,0.0
+garage,192.168.0.230,K57,do,14,29,frei,Wago Garage K57 DO14 (frei),io_garage_k57_do14,haus/io/garage/k57/do14,0.0
+garage,192.168.0.230,K57,do,15,30,frei,Wago Garage K57 DO15 (frei),io_garage_k57_do15,haus/io/garage/k57/do15,0.0
+garage,192.168.0.230,K57,do,16,31,frei,Wago Garage K57 DO16 (frei),io_garage_k57_do16,haus/io/garage/k57/do16,0.0
+garage,192.168.0.230,K58,ai,1,0,temperatur,TE Temperatur,te_temperatur,haus/io/garage/k58/ai1,0.0
+garage,192.168.0.230,K58,ai,2,1,temperatur,WE Temperatur,we_temperatur,haus/io/garage/k58/ai2,3.0
+garage,192.168.0.230,K58,ai,3,2,temperatur,PA Temperatur,pa_temperatur,haus/io/garage/k58/ai3,0.0
+garage,192.168.0.230,K58,ai,4,3,temperatur,GA Temperatur,ga_temperatur,haus/io/garage/k58/ai4,0.0
+garage,192.168.0.230,K59,do,1,32,raffstore,PA Raff (K59.1),ausgang_pa_raff_k59_1,haus/io/garage/k59/do1,0.0
+garage,192.168.0.230,K59,do,2,33,raffstore,PA Raff (K59.2),ausgang_pa_raff_k59_2,haus/io/garage/k59/do2,0.0
