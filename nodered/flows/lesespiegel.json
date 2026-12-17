@@ -1,0 +1,683 @@
+[
+ {
+  "id": "4b6c87e1d61be1d5",
+  "type": "tab",
+  "label": "Lese-Spiegel (nur lesen)",
+  "disabled": false,
+  "info": "GENERIERT von tools/gen_lesespiegel.py - nicht von Hand aendern, sondern Generator anpassen.\nLiest beide Wagos NUR (FC1/FC2/FC4). Schreibt nichts auf den Modbus.\nTaster-Schwellen: Inject-Node 'Taster-Einstellungen'."
+ },
+ {
+  "id": "mqtt_broker_mosquitto",
+  "type": "mqtt-broker",
+  "name": "mosquitto",
+  "broker": "mosquitto",
+  "port": "1883",
+  "clientid": "nodered",
+  "autoConnect": true,
+  "usetls": false,
+  "protocolVersion": "4",
+  "keepalive": "60",
+  "cleansession": true,
+  "autoUnsubscribe": true,
+  "birthTopic": "haus/nodered/status",
+  "birthQos": "1",
+  "birthRetain": "true",
+  "birthPayload": "online",
+  "birthMsg": {},
+  "closeTopic": "haus/nodered/status",
+  "closeQos": "1",
+  "closeRetain": "true",
+  "closePayload": "offline",
+  "closeMsg": {},
+  "willTopic": "haus/nodered/status",
+  "willQos": "1",
+  "willRetain": "true",
+  "willPayload": "offline",
+  "willMsg": {},
+  "userProps": "",
+  "sessionExpiry": ""
+ },
+ {
+  "id": "b1a70d35305abd36",
+  "type": "mqtt out",
+  "z": "4b6c87e1d61be1d5",
+  "name": "MQTT (topic/retain aus msg)",
+  "topic": "",
+  "qos": "",
+  "retain": "",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "mqtt_broker_mosquitto",
+  "x": 1150,
+  "y": 300,
+  "wires": []
+ },
+ {
+  "id": "6ed7efe0ffdee78d",
+  "type": "inject",
+  "z": "4b6c87e1d61be1d5",
+  "name": "Taster-Einstellungen",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "0.1",
+  "topic": "",
+  "payload": "{\"lang_ab_ms\": 300, \"halten_ab_ms\": 500, \"halten_intervall_ms\": 250}",
+  "payloadType": "json",
+  "x": 160,
+  "y": 40,
+  "wires": [
+   [
+    "e4d2d2e5e5d785f3"
+   ]
+  ]
+ },
+ {
+  "id": "e4d2d2e5e5d785f3",
+  "type": "change",
+  "z": "4b6c87e1d61be1d5",
+  "name": "global.taster setzen",
+  "rules": [
+   {
+    "t": "set",
+    "p": "taster",
+    "pt": "global",
+    "to": "payload",
+    "tot": "msg"
+   }
+  ],
+  "x": 400,
+  "y": 40,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "cca61150671dc959",
+  "type": "modbus-client",
+  "name": "wago_wohnung",
+  "clienttype": "tcp",
+  "bufferCommands": true,
+  "stateLogEnabled": false,
+  "queueLogEnabled": false,
+  "failureLogEnabled": true,
+  "tcpHost": "192.168.0.201",
+  "tcpPort": "502",
+  "tcpType": "DEFAULT",
+  "serialPort": "/dev/ttyUSB",
+  "serialType": "RTU-BUFFERD",
+  "serialBaudrate": "9600",
+  "serialDatabits": "8",
+  "serialStopbits": "1",
+  "serialParity": "none",
+  "serialConnectionDelay": "100",
+  "serialAsciiResponseStartDelimiter": "0x3A",
+  "unit_id": "1",
+  "commandDelay": "1",
+  "clientTimeout": "1000",
+  "reconnectOnTimeout": true,
+  "reconnectTimeout": "2000",
+  "parallelUnitIdsAllowed": true,
+  "showErrors": false,
+  "showWarnings": true,
+  "showLogs": false
+ },
+ {
+  "id": "0c8cebb5b6bd5ee4",
+  "type": "comment",
+  "z": "4b6c87e1d61be1d5",
+  "name": "Wago Wohnung 192.168.0.201",
+  "info": "",
+  "x": 150,
+  "y": 100,
+  "wires": []
+ },
+ {
+  "id": "33d662e15a889750",
+  "type": "modbus-read",
+  "z": "4b6c87e1d61be1d5",
+  "name": "wohnung DI lesen",
+  "topic": "wohnung/di",
+  "showStatusActivities": false,
+  "logIOActivities": false,
+  "showErrors": true,
+  "showWarnings": true,
+  "unitid": "",
+  "dataType": "Input",
+  "adr": "0",
+  "quantity": "138",
+  "rate": "100",
+  "rateUnit": "ms",
+  "delayOnStart": true,
+  "startDelayTime": "3",
+  "server": "cca61150671dc959",
+  "useIOFile": false,
+  "ioFile": "",
+  "useIOForPayload": false,
+  "emptyMsgOnFail": false,
+  "x": 180,
+  "y": 140,
+  "wires": [
+   [
+    "e6a4e94a27dfb4a3"
+   ],
+   []
+  ]
+ },
+ {
+  "id": "e6a4e94a27dfb4a3",
+  "type": "function",
+  "z": "4b6c87e1d61be1d5",
+  "name": "wohnung DI -> MQTT",
+  "func": "// GENERIERT. Digitale Eingaenge -> Zustand (retain) + Taster-Ereignisse.\n// Tabelle: Index im Modbus-Array -> MQTT-Topic\nconst T = [{\"i\": 0, \"t\": \"haus/io/wohnung/k1/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 1, \"t\": \"haus/io/wohnung/k1/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 2, \"t\": \"haus/io/wohnung/k1/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 3, \"t\": \"haus/io/wohnung/k1/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 4, \"t\": \"haus/io/wohnung/k1/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 5, \"t\": \"haus/io/wohnung/k1/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 6, \"t\": \"haus/io/wohnung/k1/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 7, \"t\": \"haus/io/wohnung/k1/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 8, \"t\": \"haus/io/wohnung/k1/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 9, \"t\": \"haus/io/wohnung/k1/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 10, \"t\": \"haus/io/wohnung/k1/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 11, \"t\": \"haus/io/wohnung/k1/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 12, \"t\": \"haus/io/wohnung/k1/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 13, \"t\": \"haus/io/wohnung/k1/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 14, \"t\": \"haus/io/wohnung/k1/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 15, \"t\": \"haus/io/wohnung/k1/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 16, \"t\": \"haus/io/wohnung/k2/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 17, \"t\": \"haus/io/wohnung/k2/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 18, \"t\": \"haus/io/wohnung/k2/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 19, \"t\": \"haus/io/wohnung/k2/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 20, \"t\": \"haus/io/wohnung/k2/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 21, \"t\": \"haus/io/wohnung/k2/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 22, \"t\": \"haus/io/wohnung/k2/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 23, \"t\": \"haus/io/wohnung/k2/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 24, \"t\": \"haus/io/wohnung/k2/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 25, \"t\": \"haus/io/wohnung/k2/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 26, \"t\": \"haus/io/wohnung/k2/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 27, \"t\": \"haus/io/wohnung/k2/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 28, \"t\": \"haus/io/wohnung/k2/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 29, \"t\": \"haus/io/wohnung/k2/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 30, \"t\": \"haus/io/wohnung/k2/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 31, \"t\": \"haus/io/wohnung/k2/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 32, \"t\": \"haus/io/wohnung/k3/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 33, \"t\": \"haus/io/wohnung/k3/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 34, \"t\": \"haus/io/wohnung/k3/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 35, \"t\": \"haus/io/wohnung/k3/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 36, \"t\": \"haus/io/wohnung/k3/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 37, \"t\": \"haus/io/wohnung/k3/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 38, \"t\": \"haus/io/wohnung/k3/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 39, \"t\": \"haus/io/wohnung/k3/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 40, \"t\": \"haus/io/wohnung/k3/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 41, \"t\": \"haus/io/wohnung/k3/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 42, \"t\": \"haus/io/wohnung/k3/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 43, \"t\": \"haus/io/wohnung/k3/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 44, \"t\": \"haus/io/wohnung/k3/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 45, \"t\": \"haus/io/wohnung/k3/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 46, \"t\": \"haus/io/wohnung/k3/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 47, \"t\": \"haus/io/wohnung/k3/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 48, \"t\": \"haus/io/wohnung/k4/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 49, \"t\": \"haus/io/wohnung/k4/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 50, \"t\": \"haus/io/wohnung/k4/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 51, \"t\": \"haus/io/wohnung/k4/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 52, \"t\": \"haus/io/wohnung/k4/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 53, \"t\": \"haus/io/wohnung/k4/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 54, \"t\": \"haus/io/wohnung/k4/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 55, \"t\": \"haus/io/wohnung/k4/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 56, \"t\": \"haus/io/wohnung/k4/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 57, \"t\": \"haus/io/wohnung/k4/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 58, \"t\": \"haus/io/wohnung/k4/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 59, \"t\": \"haus/io/wohnung/k4/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 60, \"t\": \"haus/io/wohnung/k4/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 61, \"t\": \"haus/io/wohnung/k4/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 62, \"t\": \"haus/io/wohnung/k4/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 63, \"t\": \"haus/io/wohnung/k4/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 64, \"t\": \"haus/io/wohnung/k5/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 65, \"t\": \"haus/io/wohnung/k5/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 66, \"t\": \"haus/io/wohnung/k5/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 67, \"t\": \"haus/io/wohnung/k5/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 68, \"t\": \"haus/io/wohnung/k5/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 69, \"t\": \"haus/io/wohnung/k5/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 70, \"t\": \"haus/io/wohnung/k5/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 71, \"t\": \"haus/io/wohnung/k5/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 72, \"t\": \"haus/io/wohnung/k5/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 73, \"t\": \"haus/io/wohnung/k5/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 74, \"t\": \"haus/io/wohnung/k5/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 75, \"t\": \"haus/io/wohnung/k5/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 76, \"t\": \"haus/io/wohnung/k5/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 77, \"t\": \"haus/io/wohnung/k5/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 78, \"t\": \"haus/io/wohnung/k5/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 79, \"t\": \"haus/io/wohnung/k5/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 80, \"t\": \"haus/io/wohnung/k6/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 81, \"t\": \"haus/io/wohnung/k6/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 82, \"t\": \"haus/io/wohnung/k6/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 83, \"t\": \"haus/io/wohnung/k6/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 84, \"t\": \"haus/io/wohnung/k6/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 85, \"t\": \"haus/io/wohnung/k6/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 86, \"t\": \"haus/io/wohnung/k6/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 87, \"t\": \"haus/io/wohnung/k6/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 88, \"t\": \"haus/io/wohnung/k6/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 89, \"t\": \"haus/io/wohnung/k6/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 90, \"t\": \"haus/io/wohnung/k6/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 91, \"t\": \"haus/io/wohnung/k6/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 92, \"t\": \"haus/io/wohnung/k6/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 93, \"t\": \"haus/io/wohnung/k6/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 94, \"t\": \"haus/io/wohnung/k6/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 95, \"t\": \"haus/io/wohnung/k6/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 96, \"t\": \"haus/io/wohnung/k7/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 97, \"t\": \"haus/io/wohnung/k7/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 98, \"t\": \"haus/io/wohnung/k7/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 99, \"t\": \"haus/io/wohnung/k7/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 100, \"t\": \"haus/io/wohnung/k7/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 101, \"t\": \"haus/io/wohnung/k7/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 102, \"t\": \"haus/io/wohnung/k7/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 103, \"t\": \"haus/io/wohnung/k7/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 104, \"t\": \"haus/io/wohnung/k7/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 105, \"t\": \"haus/io/wohnung/k7/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 106, \"t\": \"haus/io/wohnung/k7/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 107, \"t\": \"haus/io/wohnung/k7/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 108, \"t\": \"haus/io/wohnung/k7/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 109, \"t\": \"haus/io/wohnung/k7/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 110, \"t\": \"haus/io/wohnung/k7/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 111, \"t\": \"haus/io/wohnung/k7/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 112, \"t\": \"haus/io/wohnung/k8/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 113, \"t\": \"haus/io/wohnung/k8/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 114, \"t\": \"haus/io/wohnung/k8/di3\", \"o\": 0.0, \"x\": 0}, {\"i\": 115, \"t\": \"haus/io/wohnung/k8/di4\", \"o\": 0.0, \"x\": 0}, {\"i\": 116, \"t\": \"haus/io/wohnung/k8/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 117, \"t\": \"haus/io/wohnung/k8/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 118, \"t\": \"haus/io/wohnung/k8/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 119, \"t\": \"haus/io/wohnung/k8/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 120, \"t\": \"haus/io/wohnung/k8/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 121, \"t\": \"haus/io/wohnung/k8/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 122, \"t\": \"haus/io/wohnung/k8/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 123, \"t\": \"haus/io/wohnung/k8/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 124, \"t\": \"haus/io/wohnung/k8/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 125, \"t\": \"haus/io/wohnung/k8/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 126, \"t\": \"haus/io/wohnung/k8/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 127, \"t\": \"haus/io/wohnung/k8/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 128, \"t\": \"haus/io/wohnung/k9/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 129, \"t\": \"haus/io/wohnung/k9/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 130, \"t\": \"haus/io/wohnung/k9/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 131, \"t\": \"haus/io/wohnung/k9/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 132, \"t\": \"haus/io/wohnung/k9/di5\", \"o\": 0.0, \"x\": 0}, {\"i\": 133, \"t\": \"haus/io/wohnung/k9/di6\", \"o\": 0.0, \"x\": 0}, {\"i\": 134, \"t\": \"haus/io/wohnung/k9/di7\", \"o\": 0.0, \"x\": 0}, {\"i\": 135, \"t\": \"haus/io/wohnung/k9/di8\", \"o\": 0.0, \"x\": 0}, {\"i\": 136, \"t\": \"haus/io/wohnung/k14/di1\", \"o\": 0.0, \"x\": 0}, {\"i\": 137, \"t\": \"haus/io/wohnung/k14/di2\", \"o\": 0.0, \"x\": 0}];\nconst cfg = global.get('taster') || {lang_ab_ms: 300, halten_ab_ms: 500, halten_intervall_ms: 250};\nconst bits = msg.payload;\nif (!Array.isArray(bits)) return null;\nconst last = context.get('last') || {};\nconst timers = context.get('timers') || {};\nconst out = [];\nfor (const r of T) {\n    const v = !!bits[r.i];\n    if (last[r.t] === v) continue;\n    const erst = last[r.t] === undefined;\n    last[r.t] = v;\n    out.push({topic: r.t, payload: v ? 'ON' : 'OFF', retain: true});\n    if (erst || !r.x) continue;      // erster Lesezyklus oder kein Taster: nur Zustand\n    const ev = r.t + '/event';\n    if (v) {\n        const t0 = Date.now();\n        const st = {t0, lang: false};\n        st.hLang = setTimeout(() => {\n            st.lang = true;\n            node.send({topic: ev, payload: JSON.stringify({event_type: 'lang'}), retain: false});\n        }, cfg.lang_ab_ms);\n        st.hHalten = setTimeout(function tick() {\n            node.send({topic: r.t + '/halten', payload: String(Date.now() - t0), retain: false});\n            st.hHalten = setTimeout(tick, cfg.halten_intervall_ms);\n        }, cfg.halten_ab_ms);\n        timers[r.t] = st;\n    } else {\n        const st = timers[r.t];\n        if (st) {\n            clearTimeout(st.hLang); clearTimeout(st.hHalten);\n            out.push({topic: ev, payload: JSON.stringify({event_type: st.lang ? 'lang_ende' : 'kurz'}), retain: false});\n            delete timers[r.t];\n        }\n    }\n}\ncontext.set('last', last);\ncontext.set('timers', timers);\nreturn [out];\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "const timers = context.get('timers') || {};\nfor (const k in timers) { clearTimeout(timers[k].hLang); clearTimeout(timers[k].hHalten); }\ncontext.set('timers', {});\n",
+  "libs": [],
+  "x": 450,
+  "y": 140,
+  "wires": [
+   [
+    "b1a70d35305abd36"
+   ]
+  ]
+ },
+ {
+  "id": "8abf41c4c8b67112",
+  "type": "modbus-read",
+  "z": "4b6c87e1d61be1d5",
+  "name": "wohnung DO lesen",
+  "topic": "wohnung/do",
+  "showStatusActivities": false,
+  "logIOActivities": false,
+  "showErrors": true,
+  "showWarnings": true,
+  "unitid": "",
+  "dataType": "Coil",
+  "adr": "512",
+  "quantity": "52",
+  "rate": "500",
+  "rateUnit": "ms",
+  "delayOnStart": true,
+  "startDelayTime": "3",
+  "server": "cca61150671dc959",
+  "useIOFile": false,
+  "ioFile": "",
+  "useIOForPayload": false,
+  "emptyMsgOnFail": false,
+  "x": 180,
+  "y": 200,
+  "wires": [
+   [
+    "fb0ce42bb1da72be"
+   ],
+   []
+  ]
+ },
+ {
+  "id": "fb0ce42bb1da72be",
+  "type": "function",
+  "z": "4b6c87e1d61be1d5",
+  "name": "wohnung DO -> MQTT",
+  "func": "// GENERIERT. Ausgangs-Rueckmeldung (nur gelesen) -> Zustand (retain).\nconst T = [{\"i\": 0, \"t\": \"haus/io/wohnung/k10/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 1, \"t\": \"haus/io/wohnung/k10/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 2, \"t\": \"haus/io/wohnung/k10/do3\", \"o\": 0.0, \"x\": 0}, {\"i\": 3, \"t\": \"haus/io/wohnung/k10/do4\", \"o\": 0.0, \"x\": 0}, {\"i\": 4, \"t\": \"haus/io/wohnung/k10/do5\", \"o\": 0.0, \"x\": 0}, {\"i\": 5, \"t\": \"haus/io/wohnung/k10/do6\", \"o\": 0.0, \"x\": 0}, {\"i\": 6, \"t\": \"haus/io/wohnung/k10/do7\", \"o\": 0.0, \"x\": 0}, {\"i\": 7, \"t\": \"haus/io/wohnung/k10/do8\", \"o\": 0.0, \"x\": 0}, {\"i\": 8, \"t\": \"haus/io/wohnung/k10/do9\", \"o\": 0.0, \"x\": 0}, {\"i\": 9, \"t\": \"haus/io/wohnung/k10/do10\", \"o\": 0.0, \"x\": 0}, {\"i\": 10, \"t\": \"haus/io/wohnung/k10/do11\", \"o\": 0.0, \"x\": 0}, {\"i\": 11, \"t\": \"haus/io/wohnung/k10/do12\", \"o\": 0.0, \"x\": 0}, {\"i\": 12, \"t\": \"haus/io/wohnung/k10/do13\", \"o\": 0.0, \"x\": 0}, {\"i\": 13, \"t\": \"haus/io/wohnung/k10/do14\", \"o\": 0.0, \"x\": 0}, {\"i\": 14, \"t\": \"haus/io/wohnung/k10/do15\", \"o\": 0.0, \"x\": 0}, {\"i\": 15, \"t\": \"haus/io/wohnung/k10/do16\", \"o\": 0.0, \"x\": 0}, {\"i\": 16, \"t\": \"haus/io/wohnung/k11/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 17, \"t\": \"haus/io/wohnung/k11/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 18, \"t\": \"haus/io/wohnung/k11/do3\", \"o\": 0.0, \"x\": 0}, {\"i\": 19, \"t\": \"haus/io/wohnung/k11/do4\", \"o\": 0.0, \"x\": 0}, {\"i\": 20, \"t\": \"haus/io/wohnung/k11/do5\", \"o\": 0.0, \"x\": 0}, {\"i\": 21, \"t\": \"haus/io/wohnung/k11/do6\", \"o\": 0.0, \"x\": 0}, {\"i\": 22, \"t\": \"haus/io/wohnung/k11/do7\", \"o\": 0.0, \"x\": 0}, {\"i\": 23, \"t\": \"haus/io/wohnung/k11/do8\", \"o\": 0.0, \"x\": 0}, {\"i\": 24, \"t\": \"haus/io/wohnung/k11/do9\", \"o\": 0.0, \"x\": 0}, {\"i\": 25, \"t\": \"haus/io/wohnung/k11/do10\", \"o\": 0.0, \"x\": 0}, {\"i\": 26, \"t\": \"haus/io/wohnung/k11/do11\", \"o\": 0.0, \"x\": 0}, {\"i\": 27, \"t\": \"haus/io/wohnung/k11/do12\", \"o\": 0.0, \"x\": 0}, {\"i\": 28, \"t\": \"haus/io/wohnung/k11/do13\", \"o\": 0.0, \"x\": 0}, {\"i\": 29, \"t\": \"haus/io/wohnung/k11/do14\", \"o\": 0.0, \"x\": 0}, {\"i\": 30, \"t\": \"haus/io/wohnung/k11/do15\", \"o\": 0.0, \"x\": 0}, {\"i\": 31, \"t\": \"haus/io/wohnung/k11/do16\", \"o\": 0.0, \"x\": 0}, {\"i\": 32, \"t\": \"haus/io/wohnung/k15/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 33, \"t\": \"haus/io/wohnung/k15/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 34, \"t\": \"haus/io/wohnung/k16/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 35, \"t\": \"haus/io/wohnung/k16/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 36, \"t\": \"haus/io/wohnung/k17/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 37, \"t\": \"haus/io/wohnung/k17/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 38, \"t\": \"haus/io/wohnung/k18/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 39, \"t\": \"haus/io/wohnung/k18/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 40, \"t\": \"haus/io/wohnung/k19/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 41, \"t\": \"haus/io/wohnung/k19/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 42, \"t\": \"haus/io/wohnung/k20/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 43, \"t\": \"haus/io/wohnung/k20/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 44, \"t\": \"haus/io/wohnung/k21/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 45, \"t\": \"haus/io/wohnung/k21/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 46, \"t\": \"haus/io/wohnung/k22/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 47, \"t\": \"haus/io/wohnung/k22/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 48, \"t\": \"haus/io/wohnung/k23/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 49, \"t\": \"haus/io/wohnung/k23/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 50, \"t\": \"haus/io/wohnung/k24/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 51, \"t\": \"haus/io/wohnung/k24/do2\", \"o\": 0.0, \"x\": 0}];\nconst bits = msg.payload;\nif (!Array.isArray(bits)) return null;\nconst last = context.get('last') || {};\nconst out = [];\nfor (const r of T) {\n    const v = !!bits[r.i];\n    if (last[r.t] === v) continue;\n    last[r.t] = v;\n    out.push({topic: r.t, payload: v ? 'ON' : 'OFF', retain: true});\n}\ncontext.set('last', last);\nreturn [out];\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 450,
+  "y": 200,
+  "wires": [
+   [
+    "b1a70d35305abd36"
+   ]
+  ]
+ },
+ {
+  "id": "567d9b096080570d",
+  "type": "modbus-read",
+  "z": "4b6c87e1d61be1d5",
+  "name": "wohnung AI lesen",
+  "topic": "wohnung/ai",
+  "showStatusActivities": false,
+  "logIOActivities": false,
+  "showErrors": true,
+  "showWarnings": true,
+  "unitid": "",
+  "dataType": "InputRegister",
+  "adr": "0",
+  "quantity": "8",
+  "rate": "10",
+  "rateUnit": "s",
+  "delayOnStart": true,
+  "startDelayTime": "3",
+  "server": "cca61150671dc959",
+  "useIOFile": false,
+  "ioFile": "",
+  "useIOForPayload": false,
+  "emptyMsgOnFail": false,
+  "x": 180,
+  "y": 260,
+  "wires": [
+   [
+    "8893c84d5f89e8e6"
+   ],
+   []
+  ]
+ },
+ {
+  "id": "8893c84d5f89e8e6",
+  "type": "function",
+  "z": "4b6c87e1d61be1d5",
+  "name": "wohnung AI -> MQTT",
+  "func": "// GENERIERT. PT1000 -> degC (0,1 degC/Digit, signed), Offset aus logic.yaml.\n// Roh-Wert zusaetzlich unter <topic>/roh zur Kontrolle.\nconst T = [{\"i\": 0, \"t\": \"haus/io/wohnung/k12/ai1\", \"o\": -1.0, \"x\": 0}, {\"i\": 1, \"t\": \"haus/io/wohnung/k12/ai2\", \"o\": 0.0, \"x\": 0}, {\"i\": 2, \"t\": \"haus/io/wohnung/k12/ai3\", \"o\": 0.0, \"x\": 0}, {\"i\": 3, \"t\": \"haus/io/wohnung/k12/ai4\", \"o\": -2.0, \"x\": 0}, {\"i\": 4, \"t\": \"haus/io/wohnung/k13/ai1\", \"o\": -2.0, \"x\": 0}, {\"i\": 5, \"t\": \"haus/io/wohnung/k13/ai2\", \"o\": 0.0, \"x\": 0}, {\"i\": 6, \"t\": \"haus/io/wohnung/k13/ai3\", \"o\": 0.0, \"x\": 0}, {\"i\": 7, \"t\": \"haus/io/wohnung/k13/ai4\", \"o\": 0.0, \"x\": 0}];\nconst regs = msg.payload;\nif (!Array.isArray(regs)) return null;\nconst out = [];\nfor (const r of T) {\n    let raw = regs[r.i];\n    if (raw === undefined) continue;\n    if (raw > 32767) raw -= 65536;\n    const c = Math.round((raw * 0.1 + r.o) * 10) / 10;\n    out.push({topic: r.t, payload: String(c), retain: true});\n    out.push({topic: r.t + '/roh', payload: String(raw), retain: true});\n}\nreturn [out];\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 450,
+  "y": 260,
+  "wires": [
+   [
+    "b1a70d35305abd36"
+   ]
+  ]
+ },
+ {
+  "id": "7295b8ee9300cd17",
+  "type": "inject",
+  "z": "4b6c87e1d61be1d5",
+  "name": "wohnung: Watchdog-Konfig lesen",
+  "props": [],
+  "repeat": "",
+  "once": false,
+  "topic": "",
+  "x": 190,
+  "y": 320,
+  "wires": [
+   [
+    "8f2fafa45e289b61"
+   ]
+  ]
+ },
+ {
+  "id": "8f2fafa45e289b61",
+  "type": "modbus-getter",
+  "z": "4b6c87e1d61be1d5",
+  "name": "0x1000..0x1002",
+  "showStatusActivities": false,
+  "showErrors": true,
+  "showWarnings": true,
+  "logIOActivities": false,
+  "unitid": "",
+  "dataType": "HoldingRegister",
+  "adr": "4096",
+  "quantity": "3",
+  "server": "cca61150671dc959",
+  "useIOFile": false,
+  "ioFile": "",
+  "useIOForPayload": false,
+  "emptyMsgOnFail": false,
+  "keepMsgProperties": false,
+  "delayOnStart": false,
+  "startDelayTime": "",
+  "x": 420,
+  "y": 320,
+  "wires": [
+   [
+    "63eea428848968f2"
+   ],
+   []
+  ]
+ },
+ {
+  "id": "63eea428848968f2",
+  "type": "debug",
+  "z": "4b6c87e1d61be1d5",
+  "name": "wohnung Watchdog",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto",
+  "x": 640,
+  "y": 320,
+  "wires": []
+ },
+ {
+  "id": "0834d219784f947c",
+  "type": "modbus-client",
+  "name": "wago_garage",
+  "clienttype": "tcp",
+  "bufferCommands": true,
+  "stateLogEnabled": false,
+  "queueLogEnabled": false,
+  "failureLogEnabled": true,
+  "tcpHost": "192.168.0.230",
+  "tcpPort": "502",
+  "tcpType": "DEFAULT",
+  "serialPort": "/dev/ttyUSB",
+  "serialType": "RTU-BUFFERD",
+  "serialBaudrate": "9600",
+  "serialDatabits": "8",
+  "serialStopbits": "1",
+  "serialParity": "none",
+  "serialConnectionDelay": "100",
+  "serialAsciiResponseStartDelimiter": "0x3A",
+  "unit_id": "1",
+  "commandDelay": "1",
+  "clientTimeout": "1000",
+  "reconnectOnTimeout": true,
+  "reconnectTimeout": "2000",
+  "parallelUnitIdsAllowed": true,
+  "showErrors": false,
+  "showWarnings": true,
+  "showLogs": false
+ },
+ {
+  "id": "9654d20d3beb0f01",
+  "type": "comment",
+  "z": "4b6c87e1d61be1d5",
+  "name": "Wago Garage 192.168.0.230",
+  "info": "",
+  "x": 150,
+  "y": 400,
+  "wires": []
+ },
+ {
+  "id": "8417225668e07901",
+  "type": "modbus-read",
+  "z": "4b6c87e1d61be1d5",
+  "name": "garage DI lesen",
+  "topic": "garage/di",
+  "showStatusActivities": false,
+  "logIOActivities": false,
+  "showErrors": true,
+  "showWarnings": true,
+  "unitid": "",
+  "dataType": "Input",
+  "adr": "0",
+  "quantity": "88",
+  "rate": "100",
+  "rateUnit": "ms",
+  "delayOnStart": true,
+  "startDelayTime": "3",
+  "server": "0834d219784f947c",
+  "useIOFile": false,
+  "ioFile": "",
+  "useIOForPayload": false,
+  "emptyMsgOnFail": false,
+  "x": 180,
+  "y": 440,
+  "wires": [
+   [
+    "e0235669a78e8ee4"
+   ],
+   []
+  ]
+ },
+ {
+  "id": "e0235669a78e8ee4",
+  "type": "function",
+  "z": "4b6c87e1d61be1d5",
+  "name": "garage DI -> MQTT",
+  "func": "// GENERIERT. Digitale Eingaenge -> Zustand (retain) + Taster-Ereignisse.\n// Tabelle: Index im Modbus-Array -> MQTT-Topic\nconst T = [{\"i\": 0, \"t\": \"haus/io/garage/k50/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 1, \"t\": \"haus/io/garage/k50/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 2, \"t\": \"haus/io/garage/k50/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 3, \"t\": \"haus/io/garage/k50/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 4, \"t\": \"haus/io/garage/k50/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 5, \"t\": \"haus/io/garage/k50/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 6, \"t\": \"haus/io/garage/k50/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 7, \"t\": \"haus/io/garage/k50/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 8, \"t\": \"haus/io/garage/k50/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 9, \"t\": \"haus/io/garage/k50/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 10, \"t\": \"haus/io/garage/k50/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 11, \"t\": \"haus/io/garage/k50/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 12, \"t\": \"haus/io/garage/k50/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 13, \"t\": \"haus/io/garage/k50/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 14, \"t\": \"haus/io/garage/k50/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 15, \"t\": \"haus/io/garage/k50/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 16, \"t\": \"haus/io/garage/k51/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 17, \"t\": \"haus/io/garage/k51/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 18, \"t\": \"haus/io/garage/k51/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 19, \"t\": \"haus/io/garage/k51/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 20, \"t\": \"haus/io/garage/k51/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 21, \"t\": \"haus/io/garage/k51/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 22, \"t\": \"haus/io/garage/k51/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 23, \"t\": \"haus/io/garage/k51/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 24, \"t\": \"haus/io/garage/k51/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 25, \"t\": \"haus/io/garage/k51/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 26, \"t\": \"haus/io/garage/k51/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 27, \"t\": \"haus/io/garage/k51/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 28, \"t\": \"haus/io/garage/k51/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 29, \"t\": \"haus/io/garage/k51/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 30, \"t\": \"haus/io/garage/k51/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 31, \"t\": \"haus/io/garage/k51/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 32, \"t\": \"haus/io/garage/k52/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 33, \"t\": \"haus/io/garage/k52/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 34, \"t\": \"haus/io/garage/k52/di3\", \"o\": 0.0, \"x\": 1}, {\"i\": 35, \"t\": \"haus/io/garage/k52/di4\", \"o\": 0.0, \"x\": 1}, {\"i\": 36, \"t\": \"haus/io/garage/k52/di5\", \"o\": 0.0, \"x\": 1}, {\"i\": 37, \"t\": \"haus/io/garage/k52/di6\", \"o\": 0.0, \"x\": 1}, {\"i\": 38, \"t\": \"haus/io/garage/k52/di7\", \"o\": 0.0, \"x\": 1}, {\"i\": 39, \"t\": \"haus/io/garage/k52/di8\", \"o\": 0.0, \"x\": 1}, {\"i\": 40, \"t\": \"haus/io/garage/k52/di9\", \"o\": 0.0, \"x\": 1}, {\"i\": 41, \"t\": \"haus/io/garage/k52/di10\", \"o\": 0.0, \"x\": 1}, {\"i\": 42, \"t\": \"haus/io/garage/k52/di11\", \"o\": 0.0, \"x\": 1}, {\"i\": 43, \"t\": \"haus/io/garage/k52/di12\", \"o\": 0.0, \"x\": 1}, {\"i\": 44, \"t\": \"haus/io/garage/k52/di13\", \"o\": 0.0, \"x\": 1}, {\"i\": 45, \"t\": \"haus/io/garage/k52/di14\", \"o\": 0.0, \"x\": 1}, {\"i\": 46, \"t\": \"haus/io/garage/k52/di15\", \"o\": 0.0, \"x\": 1}, {\"i\": 47, \"t\": \"haus/io/garage/k52/di16\", \"o\": 0.0, \"x\": 1}, {\"i\": 48, \"t\": \"haus/io/garage/k53/di1\", \"o\": 0.0, \"x\": 1}, {\"i\": 49, \"t\": \"haus/io/garage/k53/di2\", \"o\": 0.0, \"x\": 1}, {\"i\": 50, \"t\": \"haus/io/garage/k53/di3\", \"o\": 0.0, \"x\": 0}, {\"i\": 51, \"t\": \"haus/io/garage/k53/di4\", \"o\": 0.0, \"x\": 0}, {\"i\": 52, \"t\": \"haus/io/garage/k53/di5\", \"o\": 0.0, \"x\": 0}, {\"i\": 53, \"t\": \"haus/io/garage/k53/di6\", \"o\": 0.0, \"x\": 0}, {\"i\": 54, \"t\": \"haus/io/garage/k53/di7\", \"o\": 0.0, \"x\": 0}, {\"i\": 55, \"t\": \"haus/io/garage/k53/di8\", \"o\": 0.0, \"x\": 0}, {\"i\": 56, \"t\": \"haus/io/garage/k53/di9\", \"o\": 0.0, \"x\": 0}, {\"i\": 57, \"t\": \"haus/io/garage/k53/di10\", \"o\": 0.0, \"x\": 0}, {\"i\": 58, \"t\": \"haus/io/garage/k53/di11\", \"o\": 0.0, \"x\": 0}, {\"i\": 59, \"t\": \"haus/io/garage/k53/di12\", \"o\": 0.0, \"x\": 0}, {\"i\": 60, \"t\": \"haus/io/garage/k53/di13\", \"o\": 0.0, \"x\": 0}, {\"i\": 61, \"t\": \"haus/io/garage/k53/di14\", \"o\": 0.0, \"x\": 0}, {\"i\": 62, \"t\": \"haus/io/garage/k53/di15\", \"o\": 0.0, \"x\": 0}, {\"i\": 63, \"t\": \"haus/io/garage/k53/di16\", \"o\": 0.0, \"x\": 0}, {\"i\": 64, \"t\": \"haus/io/garage/k54/di1\", \"o\": 0.0, \"x\": 0}, {\"i\": 65, \"t\": \"haus/io/garage/k54/di2\", \"o\": 0.0, \"x\": 0}, {\"i\": 66, \"t\": \"haus/io/garage/k54/di3\", \"o\": 0.0, \"x\": 0}, {\"i\": 67, \"t\": \"haus/io/garage/k54/di4\", \"o\": 0.0, \"x\": 0}, {\"i\": 68, \"t\": \"haus/io/garage/k54/di5\", \"o\": 0.0, \"x\": 0}, {\"i\": 69, \"t\": \"haus/io/garage/k54/di6\", \"o\": 0.0, \"x\": 0}, {\"i\": 70, \"t\": \"haus/io/garage/k54/di7\", \"o\": 0.0, \"x\": 0}, {\"i\": 71, \"t\": \"haus/io/garage/k54/di8\", \"o\": 0.0, \"x\": 0}, {\"i\": 72, \"t\": \"haus/io/garage/k54/di9\", \"o\": 0.0, \"x\": 0}, {\"i\": 73, \"t\": \"haus/io/garage/k54/di10\", \"o\": 0.0, \"x\": 0}, {\"i\": 74, \"t\": \"haus/io/garage/k54/di11\", \"o\": 0.0, \"x\": 0}, {\"i\": 75, \"t\": \"haus/io/garage/k54/di12\", \"o\": 0.0, \"x\": 0}, {\"i\": 76, \"t\": \"haus/io/garage/k54/di13\", \"o\": 0.0, \"x\": 0}, {\"i\": 77, \"t\": \"haus/io/garage/k54/di14\", \"o\": 0.0, \"x\": 0}, {\"i\": 78, \"t\": \"haus/io/garage/k54/di15\", \"o\": 0.0, \"x\": 0}, {\"i\": 79, \"t\": \"haus/io/garage/k54/di16\", \"o\": 0.0, \"x\": 0}, {\"i\": 80, \"t\": \"haus/io/garage/k55/di1\", \"o\": 0.0, \"x\": 0}, {\"i\": 81, \"t\": \"haus/io/garage/k55/di2\", \"o\": 0.0, \"x\": 0}, {\"i\": 82, \"t\": \"haus/io/garage/k55/di3\", \"o\": 0.0, \"x\": 0}, {\"i\": 83, \"t\": \"haus/io/garage/k55/di4\", \"o\": 0.0, \"x\": 0}, {\"i\": 84, \"t\": \"haus/io/garage/k55/di5\", \"o\": 0.0, \"x\": 0}, {\"i\": 85, \"t\": \"haus/io/garage/k55/di6\", \"o\": 0.0, \"x\": 0}, {\"i\": 86, \"t\": \"haus/io/garage/k55/di7\", \"o\": 0.0, \"x\": 0}, {\"i\": 87, \"t\": \"haus/io/garage/k55/di8\", \"o\": 0.0, \"x\": 0}];\nconst cfg = global.get('taster') || {lang_ab_ms: 300, halten_ab_ms: 500, halten_intervall_ms: 250};\nconst bits = msg.payload;\nif (!Array.isArray(bits)) return null;\nconst last = context.get('last') || {};\nconst timers = context.get('timers') || {};\nconst out = [];\nfor (const r of T) {\n    const v = !!bits[r.i];\n    if (last[r.t] === v) continue;\n    const erst = last[r.t] === undefined;\n    last[r.t] = v;\n    out.push({topic: r.t, payload: v ? 'ON' : 'OFF', retain: true});\n    if (erst || !r.x) continue;      // erster Lesezyklus oder kein Taster: nur Zustand\n    const ev = r.t + '/event';\n    if (v) {\n        const t0 = Date.now();\n        const st = {t0, lang: false};\n        st.hLang = setTimeout(() => {\n            st.lang = true;\n            node.send({topic: ev, payload: JSON.stringify({event_type: 'lang'}), retain: false});\n        }, cfg.lang_ab_ms);\n        st.hHalten = setTimeout(function tick() {\n            node.send({topic: r.t + '/halten', payload: String(Date.now() - t0), retain: false});\n            st.hHalten = setTimeout(tick, cfg.halten_intervall_ms);\n        }, cfg.halten_ab_ms);\n        timers[r.t] = st;\n    } else {\n        const st = timers[r.t];\n        if (st) {\n            clearTimeout(st.hLang); clearTimeout(st.hHalten);\n            out.push({topic: ev, payload: JSON.stringify({event_type: st.lang ? 'lang_ende' : 'kurz'}), retain: false});\n            delete timers[r.t];\n        }\n    }\n}\ncontext.set('last', last);\ncontext.set('timers', timers);\nreturn [out];\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "const timers = context.get('timers') || {};\nfor (const k in timers) { clearTimeout(timers[k].hLang); clearTimeout(timers[k].hHalten); }\ncontext.set('timers', {});\n",
+  "libs": [],
+  "x": 450,
+  "y": 440,
+  "wires": [
+   [
+    "b1a70d35305abd36"
+   ]
+  ]
+ },
+ {
+  "id": "5af7ce091d400109",
+  "type": "modbus-read",
+  "z": "4b6c87e1d61be1d5",
+  "name": "garage DO lesen",
+  "topic": "garage/do",
+  "showStatusActivities": false,
+  "logIOActivities": false,
+  "showErrors": true,
+  "showWarnings": true,
+  "unitid": "",
+  "dataType": "Coil",
+  "adr": "512",
+  "quantity": "34",
+  "rate": "500",
+  "rateUnit": "ms",
+  "delayOnStart": true,
+  "startDelayTime": "3",
+  "server": "0834d219784f947c",
+  "useIOFile": false,
+  "ioFile": "",
+  "useIOForPayload": false,
+  "emptyMsgOnFail": false,
+  "x": 180,
+  "y": 500,
+  "wires": [
+   [
+    "8a4d264a5fe24960"
+   ],
+   []
+  ]
+ },
+ {
+  "id": "8a4d264a5fe24960",
+  "type": "function",
+  "z": "4b6c87e1d61be1d5",
+  "name": "garage DO -> MQTT",
+  "func": "// GENERIERT. Ausgangs-Rueckmeldung (nur gelesen) -> Zustand (retain).\nconst T = [{\"i\": 0, \"t\": \"haus/io/garage/k56/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 1, \"t\": \"haus/io/garage/k56/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 2, \"t\": \"haus/io/garage/k56/do3\", \"o\": 0.0, \"x\": 0}, {\"i\": 3, \"t\": \"haus/io/garage/k56/do4\", \"o\": 0.0, \"x\": 0}, {\"i\": 4, \"t\": \"haus/io/garage/k56/do5\", \"o\": 0.0, \"x\": 0}, {\"i\": 5, \"t\": \"haus/io/garage/k56/do6\", \"o\": 0.0, \"x\": 0}, {\"i\": 6, \"t\": \"haus/io/garage/k56/do7\", \"o\": 0.0, \"x\": 0}, {\"i\": 7, \"t\": \"haus/io/garage/k56/do8\", \"o\": 0.0, \"x\": 0}, {\"i\": 8, \"t\": \"haus/io/garage/k56/do9\", \"o\": 0.0, \"x\": 0}, {\"i\": 9, \"t\": \"haus/io/garage/k56/do10\", \"o\": 0.0, \"x\": 0}, {\"i\": 10, \"t\": \"haus/io/garage/k56/do11\", \"o\": 0.0, \"x\": 0}, {\"i\": 11, \"t\": \"haus/io/garage/k56/do12\", \"o\": 0.0, \"x\": 0}, {\"i\": 12, \"t\": \"haus/io/garage/k56/do13\", \"o\": 0.0, \"x\": 0}, {\"i\": 13, \"t\": \"haus/io/garage/k56/do14\", \"o\": 0.0, \"x\": 0}, {\"i\": 14, \"t\": \"haus/io/garage/k56/do15\", \"o\": 0.0, \"x\": 0}, {\"i\": 15, \"t\": \"haus/io/garage/k56/do16\", \"o\": 0.0, \"x\": 0}, {\"i\": 16, \"t\": \"haus/io/garage/k57/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 17, \"t\": \"haus/io/garage/k57/do2\", \"o\": 0.0, \"x\": 0}, {\"i\": 18, \"t\": \"haus/io/garage/k57/do3\", \"o\": 0.0, \"x\": 0}, {\"i\": 19, \"t\": \"haus/io/garage/k57/do4\", \"o\": 0.0, \"x\": 0}, {\"i\": 20, \"t\": \"haus/io/garage/k57/do5\", \"o\": 0.0, \"x\": 0}, {\"i\": 21, \"t\": \"haus/io/garage/k57/do6\", \"o\": 0.0, \"x\": 0}, {\"i\": 22, \"t\": \"haus/io/garage/k57/do7\", \"o\": 0.0, \"x\": 0}, {\"i\": 23, \"t\": \"haus/io/garage/k57/do8\", \"o\": 0.0, \"x\": 0}, {\"i\": 24, \"t\": \"haus/io/garage/k57/do9\", \"o\": 0.0, \"x\": 0}, {\"i\": 25, \"t\": \"haus/io/garage/k57/do10\", \"o\": 0.0, \"x\": 0}, {\"i\": 26, \"t\": \"haus/io/garage/k57/do11\", \"o\": 0.0, \"x\": 0}, {\"i\": 27, \"t\": \"haus/io/garage/k57/do12\", \"o\": 0.0, \"x\": 0}, {\"i\": 28, \"t\": \"haus/io/garage/k57/do13\", \"o\": 0.0, \"x\": 0}, {\"i\": 29, \"t\": \"haus/io/garage/k57/do14\", \"o\": 0.0, \"x\": 0}, {\"i\": 30, \"t\": \"haus/io/garage/k57/do15\", \"o\": 0.0, \"x\": 0}, {\"i\": 31, \"t\": \"haus/io/garage/k57/do16\", \"o\": 0.0, \"x\": 0}, {\"i\": 32, \"t\": \"haus/io/garage/k59/do1\", \"o\": 0.0, \"x\": 0}, {\"i\": 33, \"t\": \"haus/io/garage/k59/do2\", \"o\": 0.0, \"x\": 0}];\nconst bits = msg.payload;\nif (!Array.isArray(bits)) return null;\nconst last = context.get('last') || {};\nconst out = [];\nfor (const r of T) {\n    const v = !!bits[r.i];\n    if (last[r.t] === v) continue;\n    last[r.t] = v;\n    out.push({topic: r.t, payload: v ? 'ON' : 'OFF', retain: true});\n}\ncontext.set('last', last);\nreturn [out];\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 450,
+  "y": 500,
+  "wires": [
+   [
+    "b1a70d35305abd36"
+   ]
+  ]
+ },
+ {
+  "id": "bbe27bad281bc2f6",
+  "type": "modbus-read",
+  "z": "4b6c87e1d61be1d5",
+  "name": "garage AI lesen",
+  "topic": "garage/ai",
+  "showStatusActivities": false,
+  "logIOActivities": false,
+  "showErrors": true,
+  "showWarnings": true,
+  "unitid": "",
+  "dataType": "InputRegister",
+  "adr": "0",
+  "quantity": "4",
+  "rate": "10",
+  "rateUnit": "s",
+  "delayOnStart": true,
+  "startDelayTime": "3",
+  "server": "0834d219784f947c",
+  "useIOFile": false,
+  "ioFile": "",
+  "useIOForPayload": false,
+  "emptyMsgOnFail": false,
+  "x": 180,
+  "y": 560,
+  "wires": [
+   [
+    "932703879065fe66"
+   ],
+   []
+  ]
+ },
+ {
+  "id": "932703879065fe66",
+  "type": "function",
+  "z": "4b6c87e1d61be1d5",
+  "name": "garage AI -> MQTT",
+  "func": "// GENERIERT. PT1000 -> degC (0,1 degC/Digit, signed), Offset aus logic.yaml.\n// Roh-Wert zusaetzlich unter <topic>/roh zur Kontrolle.\nconst T = [{\"i\": 0, \"t\": \"haus/io/garage/k58/ai1\", \"o\": 0.0, \"x\": 0}, {\"i\": 1, \"t\": \"haus/io/garage/k58/ai2\", \"o\": 3.0, \"x\": 0}, {\"i\": 2, \"t\": \"haus/io/garage/k58/ai3\", \"o\": 0.0, \"x\": 0}, {\"i\": 3, \"t\": \"haus/io/garage/k58/ai4\", \"o\": 0.0, \"x\": 0}];\nconst regs = msg.payload;\nif (!Array.isArray(regs)) return null;\nconst out = [];\nfor (const r of T) {\n    let raw = regs[r.i];\n    if (raw === undefined) continue;\n    if (raw > 32767) raw -= 65536;\n    const c = Math.round((raw * 0.1 + r.o) * 10) / 10;\n    out.push({topic: r.t, payload: String(c), retain: true});\n    out.push({topic: r.t + '/roh', payload: String(raw), retain: true});\n}\nreturn [out];\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 450,
+  "y": 560,
+  "wires": [
+   [
+    "b1a70d35305abd36"
+   ]
+  ]
+ },
+ {
+  "id": "79d21d8ecb75f57f",
+  "type": "inject",
+  "z": "4b6c87e1d61be1d5",
+  "name": "garage: Watchdog-Konfig lesen",
+  "props": [],
+  "repeat": "",
+  "once": false,
+  "topic": "",
+  "x": 190,
+  "y": 620,
+  "wires": [
+   [
+    "4bc51283fc303bd6"
+   ]
+  ]
+ },
+ {
+  "id": "4bc51283fc303bd6",
+  "type": "modbus-getter",
+  "z": "4b6c87e1d61be1d5",
+  "name": "0x1000..0x1002",
+  "showStatusActivities": false,
+  "showErrors": true,
+  "showWarnings": true,
+  "logIOActivities": false,
+  "unitid": "",
+  "dataType": "HoldingRegister",
+  "adr": "4096",
+  "quantity": "3",
+  "server": "0834d219784f947c",
+  "useIOFile": false,
+  "ioFile": "",
+  "useIOForPayload": false,
+  "emptyMsgOnFail": false,
+  "keepMsgProperties": false,
+  "delayOnStart": false,
+  "startDelayTime": "",
+  "x": 420,
+  "y": 620,
+  "wires": [
+   [
+    "47ada68aaedb0d59"
+   ],
+   []
+  ]
+ },
+ {
+  "id": "47ada68aaedb0d59",
+  "type": "debug",
+  "z": "4b6c87e1d61be1d5",
+  "name": "garage Watchdog",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto",
+  "x": 640,
+  "y": 620,
+  "wires": []
+ },
+ {
+  "id": "c34ebbc2276f5439",
+  "type": "inject",
+  "z": "4b6c87e1d61be1d5",
+  "name": "Discovery beim Start",
+  "props": [],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": "5",
+  "topic": "",
+  "x": 160,
+  "y": 700,
+  "wires": [
+   [
+    "004a9fa05dd9d822"
+   ]
+  ]
+ },
+ {
+  "id": "34687f562bf0afa6",
+  "type": "mqtt in",
+  "z": "4b6c87e1d61be1d5",
+  "name": "HA neu gestartet",
+  "topic": "homeassistant/status",
+  "qos": "1",
+  "datatype": "utf8",
+  "broker": "mqtt_broker_mosquitto",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 160,
+  "y": 740,
+  "wires": [
+   [
+    "004a9fa05dd9d822"
+   ]
+  ]
+ },
+ {
+  "id": "004a9fa05dd9d822",
+  "type": "function",
+  "z": "4b6c87e1d61be1d5",
+  "name": "HA-Discovery",
+  "func": "// GENERIERT. Home-Assistant-MQTT-Discovery fuer den Lese-Spiegel.\nconst T = [{\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"SZ L1 links 1\", \"object_id\": \"sz_taster_l1_links_1\", \"topic\": \"haus/io/wohnung/k1/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"SZ L1 links 2\", \"object_id\": \"sz_taster_l1_links_2\", \"topic\": \"haus/io/wohnung/k1/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"SZ L1 rechts 1\", \"object_id\": \"sz_taster_l1_rechts_1\", \"topic\": \"haus/io/wohnung/k1/di3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"SZ L1 rechts 2\", \"object_id\": \"sz_taster_l1_rechts_2\", \"topic\": \"haus/io/wohnung/k1/di4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"SZ L2 links 1\", \"object_id\": \"sz_taster_l2_links_1\", \"topic\": \"haus/io/wohnung/k1/di5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"SZ L2 links 2\", \"object_id\": \"sz_taster_l2_links_2\", \"topic\": \"haus/io/wohnung/k1/di6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"SZ L2 rechts 1\", \"object_id\": \"sz_taster_l2_rechts_1\", \"topic\": \"haus/io/wohnung/k1/di7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"SZ L2 rechts 2\", \"object_id\": \"sz_taster_l2_rechts_2\", \"topic\": \"haus/io/wohnung/k1/di8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"SZ R1 links 1\", \"object_id\": \"sz_taster_r1_links_1\", \"topic\": \"haus/io/wohnung/k1/di9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"SZ R1 links 2\", \"object_id\": \"sz_taster_r1_links_2\", \"topic\": \"haus/io/wohnung/k1/di10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"SZ R1 rechts 1\", \"object_id\": \"sz_taster_r1_rechts_1\", \"topic\": \"haus/io/wohnung/k1/di11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"SZ R1 rechts 2\", \"object_id\": \"sz_taster_r1_rechts_2\", \"topic\": \"haus/io/wohnung/k1/di12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"SZ R2 links 1\", \"object_id\": \"sz_taster_r2_links_1\", \"topic\": \"haus/io/wohnung/k1/di13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"SZ R2 links 2\", \"object_id\": \"sz_taster_r2_links_2\", \"topic\": \"haus/io/wohnung/k1/di14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"SZ R2 rechts 1\", \"object_id\": \"sz_taster_r2_rechts_1\", \"topic\": \"haus/io/wohnung/k1/di15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K1\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"SZ R2 rechts 2\", \"object_id\": \"sz_taster_r2_rechts_2\", \"topic\": \"haus/io/wohnung/k1/di16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"SZ H1 links 1\", \"object_id\": \"sz_taster_h1_links_1\", \"topic\": \"haus/io/wohnung/k2/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"SZ H1 links 2\", \"object_id\": \"sz_taster_h1_links_2\", \"topic\": \"haus/io/wohnung/k2/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"SZ H2 links 1\", \"object_id\": \"sz_taster_h2_links_1\", \"topic\": \"haus/io/wohnung/k2/di3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"SZ H2 links 2\", \"object_id\": \"sz_taster_h2_links_2\", \"topic\": \"haus/io/wohnung/k2/di4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"SZ H2 rechts 1\", \"object_id\": \"sz_taster_h2_rechts_1\", \"topic\": \"haus/io/wohnung/k2/di5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"SZ H2 rechts 2\", \"object_id\": \"sz_taster_h2_rechts_2\", \"topic\": \"haus/io/wohnung/k2/di6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"K1-H links 1\", \"object_id\": \"k1_h_taster_links_1\", \"topic\": \"haus/io/wohnung/k2/di7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"K1-H links 2\", \"object_id\": \"k1_h_taster_links_2\", \"topic\": \"haus/io/wohnung/k2/di8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"K1-H rechts 1\", \"object_id\": \"k1_h_taster_rechts_1\", \"topic\": \"haus/io/wohnung/k2/di9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"K1-H rechts 2\", \"object_id\": \"k1_h_taster_rechts_2\", \"topic\": \"haus/io/wohnung/k2/di10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"K1-B links 1\", \"object_id\": \"k1_b_taster_links_1\", \"topic\": \"haus/io/wohnung/k2/di11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"K1-B links 2\", \"object_id\": \"k1_b_taster_links_2\", \"topic\": \"haus/io/wohnung/k2/di12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"K1-B rechts 1\", \"object_id\": \"k1_b_taster_rechts_1\", \"topic\": \"haus/io/wohnung/k2/di13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"K1-B rechts 2\", \"object_id\": \"k1_b_taster_rechts_2\", \"topic\": \"haus/io/wohnung/k2/di14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"K2 H links 1\", \"object_id\": \"k2_taster_h_links_1\", \"topic\": \"haus/io/wohnung/k2/di15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K2\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"K2 H links 2\", \"object_id\": \"k2_taster_h_links_2\", \"topic\": \"haus/io/wohnung/k2/di16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"K2 H rechts 1\", \"object_id\": \"k2_taster_h_rechts_1\", \"topic\": \"haus/io/wohnung/k3/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"K2 H rechts 2\", \"object_id\": \"k2_taster_h_rechts_2\", \"topic\": \"haus/io/wohnung/k3/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"K2 B links 1\", \"object_id\": \"k2_taster_b_links_1\", \"topic\": \"haus/io/wohnung/k3/di3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"K2 B links 2\", \"object_id\": \"k2_taster_b_links_2\", \"topic\": \"haus/io/wohnung/k3/di4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"K2 B rechts 1\", \"object_id\": \"k2_taster_b_rechts_1\", \"topic\": \"haus/io/wohnung/k3/di5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"K2 B rechts 2\", \"object_id\": \"k2_taster_b_rechts_2\", \"topic\": \"haus/io/wohnung/k3/di6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"Ba H links 1\", \"object_id\": \"ba_taster_h_links_1\", \"topic\": \"haus/io/wohnung/k3/di7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"Ba H links 2\", \"object_id\": \"ba_taster_h_links_2\", \"topic\": \"haus/io/wohnung/k3/di8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"Ba H rechts 1\", \"object_id\": \"ba_taster_h_rechts_1\", \"topic\": \"haus/io/wohnung/k3/di9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"Ba H rechts 2\", \"object_id\": \"ba_taster_h_rechts_2\", \"topic\": \"haus/io/wohnung/k3/di10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"Ba S links 1\", \"object_id\": \"ba_taster_s_links_1\", \"topic\": \"haus/io/wohnung/k3/di11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"Ba S links 2\", \"object_id\": \"ba_taster_s_links_2\", \"topic\": \"haus/io/wohnung/k3/di12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"Ba S rechts 1\", \"object_id\": \"ba_taster_s_rechts_1\", \"topic\": \"haus/io/wohnung/k3/di13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"Ba S rechts 2\", \"object_id\": \"ba_taster_s_rechts_2\", \"topic\": \"haus/io/wohnung/k3/di14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"BÜr 1 links 1\", \"object_id\": \"buer_taster_1_links_1\", \"topic\": \"haus/io/wohnung/k3/di15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K3\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"BÜr 1 links 2\", \"object_id\": \"buer_taster_1_links_2\", \"topic\": \"haus/io/wohnung/k3/di16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"BÜr 1 rechts 1\", \"object_id\": \"buer_taster_1_rechts_1\", \"topic\": \"haus/io/wohnung/k4/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"BÜr 1 rechts 2\", \"object_id\": \"buer_taster_1_rechts_2\", \"topic\": \"haus/io/wohnung/k4/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"BÜg 1 links 1\", \"object_id\": \"bueg_taster_1_links_1\", \"topic\": \"haus/io/wohnung/k4/di3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"BÜg 1 links 2\", \"object_id\": \"bueg_taster_1_links_2\", \"topic\": \"haus/io/wohnung/k4/di4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"BÜg 1 rechts 1\", \"object_id\": \"bueg_taster_1_rechts_1\", \"topic\": \"haus/io/wohnung/k4/di5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"BÜg 1 rechts 2\", \"object_id\": \"bueg_taster_1_rechts_2\", \"topic\": \"haus/io/wohnung/k4/di6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"Kü 1S links 1\", \"object_id\": \"kue_taster_1s_links_1\", \"topic\": \"haus/io/wohnung/k4/di7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"Kü 1S links 2\", \"object_id\": \"kue_taster_1s_links_2\", \"topic\": \"haus/io/wohnung/k4/di8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"Kü 1S rechts 1\", \"object_id\": \"kue_taster_1s_rechts_1\", \"topic\": \"haus/io/wohnung/k4/di9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"Kü 1S rechts 2\", \"object_id\": \"kue_taster_1s_rechts_2\", \"topic\": \"haus/io/wohnung/k4/di10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"Kü 2F-L links 1\", \"object_id\": \"kue_taster_2f_l_links_1\", \"topic\": \"haus/io/wohnung/k4/di11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"Kü 2F-L links 2\", \"object_id\": \"kue_taster_2f_l_links_2\", \"topic\": \"haus/io/wohnung/k4/di12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"Kü 2F-L rechts 1\", \"object_id\": \"kue_taster_2f_l_rechts_1\", \"topic\": \"haus/io/wohnung/k4/di13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"Kü 2F-L rechts 2\", \"object_id\": \"kue_taster_2f_l_rechts_2\", \"topic\": \"haus/io/wohnung/k4/di14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"Kü 2F-R links 1\", \"object_id\": \"kue_taster_2f_r_links_1\", \"topic\": \"haus/io/wohnung/k4/di15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K4\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"Kü 2F-R links 2\", \"object_id\": \"kue_taster_2f_r_links_2\", \"topic\": \"haus/io/wohnung/k4/di16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"Kü 2F-R rechts 1\", \"object_id\": \"kue_taster_2f_r_rechts_1\", \"topic\": \"haus/io/wohnung/k5/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"Kü 2F-R rechts 2\", \"object_id\": \"kue_taster_2f_r_rechts_2\", \"topic\": \"haus/io/wohnung/k5/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"Kü 3I links 1\", \"object_id\": \"kue_taster_3i_links_1\", \"topic\": \"haus/io/wohnung/k5/di3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"Kü 3I links 2\", \"object_id\": \"kue_taster_3i_links_2\", \"topic\": \"haus/io/wohnung/k5/di4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"Kü 3I rechts 1\", \"object_id\": \"kue_taster_3i_rechts_1\", \"topic\": \"haus/io/wohnung/k5/di5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"Kü 3I rechts 2\", \"object_id\": \"kue_taster_3i_rechts_2\", \"topic\": \"haus/io/wohnung/k5/di6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"EZ 1L-O links 1\", \"object_id\": \"ez_taster_1l_o_links_1\", \"topic\": \"haus/io/wohnung/k5/di7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"EZ 1L-O links 2\", \"object_id\": \"ez_taster_1l_o_links_2\", \"topic\": \"haus/io/wohnung/k5/di8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"EZ 1L-O rechts 1\", \"object_id\": \"ez_taster_1l_o_rechts_1\", \"topic\": \"haus/io/wohnung/k5/di9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"EZ 1L-O rechts 2\", \"object_id\": \"ez_taster_1l_o_rechts_2\", \"topic\": \"haus/io/wohnung/k5/di10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"EZ 1L-M links 1\", \"object_id\": \"ez_taster_1l_m_links_1\", \"topic\": \"haus/io/wohnung/k5/di11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"EZ 1L-M links 2\", \"object_id\": \"ez_taster_1l_m_links_2\", \"topic\": \"haus/io/wohnung/k5/di12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"EZ 1L-M rechts 1\", \"object_id\": \"ez_taster_1l_m_rechts_1\", \"topic\": \"haus/io/wohnung/k5/di13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"EZ 1L-M rechts 2\", \"object_id\": \"ez_taster_1l_m_rechts_2\", \"topic\": \"haus/io/wohnung/k5/di14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"EZ 1L-U links 1\", \"object_id\": \"ez_taster_1l_u_links_1\", \"topic\": \"haus/io/wohnung/k5/di15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K5\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"EZ 1L-U links 2\", \"object_id\": \"ez_taster_1l_u_links_2\", \"topic\": \"haus/io/wohnung/k5/di16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"EZ 1L-U rechts 1\", \"object_id\": \"ez_taster_1l_u_rechts_1\", \"topic\": \"haus/io/wohnung/k6/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"EZ 1L-U rechts 2\", \"object_id\": \"ez_taster_1l_u_rechts_2\", \"topic\": \"haus/io/wohnung/k6/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"EZ 2T links 1\", \"object_id\": \"ez_taster_2t_links_1\", \"topic\": \"haus/io/wohnung/k6/di3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"EZ 2T links 2\", \"object_id\": \"ez_taster_2t_links_2\", \"topic\": \"haus/io/wohnung/k6/di4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"EZ 2T rechts 1\", \"object_id\": \"ez_taster_2t_rechts_1\", \"topic\": \"haus/io/wohnung/k6/di5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"EZ 2T rechts 2\", \"object_id\": \"ez_taster_2t_rechts_2\", \"topic\": \"haus/io/wohnung/k6/di6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"EZ 3B-R links 1\", \"object_id\": \"ez_taster_3b_r_links_1\", \"topic\": \"haus/io/wohnung/k6/di7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"EZ 3B-R links 2\", \"object_id\": \"ez_taster_3b_r_links_2\", \"topic\": \"haus/io/wohnung/k6/di8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"EZ 3B-R rechts 1\", \"object_id\": \"ez_taster_3b_r_rechts_1\", \"topic\": \"haus/io/wohnung/k6/di9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"EZ 3B-R rechts 2\", \"object_id\": \"ez_taster_3b_r_rechts_2\", \"topic\": \"haus/io/wohnung/k6/di10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"EZ 3B-L links 1\", \"object_id\": \"ez_taster_3b_l_links_1\", \"topic\": \"haus/io/wohnung/k6/di11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"EZ 3B-L links 2\", \"object_id\": \"ez_taster_3b_l_links_2\", \"topic\": \"haus/io/wohnung/k6/di12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"EZ 3B-L rechts 1\", \"object_id\": \"ez_taster_3b_l_rechts_1\", \"topic\": \"haus/io/wohnung/k6/di13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"EZ 3B-L rechts 2\", \"object_id\": \"ez_taster_3b_l_rechts_2\", \"topic\": \"haus/io/wohnung/k6/di14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"WZ 1Bür links 1\", \"object_id\": \"wz_taster_1buer_links_1\", \"topic\": \"haus/io/wohnung/k6/di15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K6\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"WZ 1Bür links 2\", \"object_id\": \"wz_taster_1buer_links_2\", \"topic\": \"haus/io/wohnung/k6/di16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"WZ 2Büg links 1\", \"object_id\": \"wz_taster_2bueg_links_1\", \"topic\": \"haus/io/wohnung/k7/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"WZ 2Büg links 2\", \"object_id\": \"wz_taster_2bueg_links_2\", \"topic\": \"haus/io/wohnung/k7/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"WZ 3T-O links 1\", \"object_id\": \"wz_taster_3t_o_links_1\", \"topic\": \"haus/io/wohnung/k7/di3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"WZ 3T-O links 2\", \"object_id\": \"wz_taster_3t_o_links_2\", \"topic\": \"haus/io/wohnung/k7/di4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"WZ 3T-O rechts 1\", \"object_id\": \"wz_taster_3t_o_rechts_1\", \"topic\": \"haus/io/wohnung/k7/di5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"WZ 3T-O rechts 2\", \"object_id\": \"wz_taster_3t_o_rechts_2\", \"topic\": \"haus/io/wohnung/k7/di6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"WZ 3T-U links 1\", \"object_id\": \"wz_taster_3t_u_links_1\", \"topic\": \"haus/io/wohnung/k7/di7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"WZ 3T-U links 2\", \"object_id\": \"wz_taster_3t_u_links_2\", \"topic\": \"haus/io/wohnung/k7/di8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"WZ 3T-U rechts 1\", \"object_id\": \"wz_taster_3t_u_rechts_1\", \"topic\": \"haus/io/wohnung/k7/di9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"WZ 3T-U rechts 2\", \"object_id\": \"wz_taster_3t_u_rechts_2\", \"topic\": \"haus/io/wohnung/k7/di10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"WZ 4C links 1\", \"object_id\": \"wz_taster_4c_links_1\", \"topic\": \"haus/io/wohnung/k7/di11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"WZ 4C links 2\", \"object_id\": \"wz_taster_4c_links_2\", \"topic\": \"haus/io/wohnung/k7/di12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"WZ 5K links 1\", \"object_id\": \"wz_taster_5k_links_1\", \"topic\": \"haus/io/wohnung/k7/di13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"WZ 5K links 2\", \"object_id\": \"wz_taster_5k_links_2\", \"topic\": \"haus/io/wohnung/k7/di14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"TE 1 links 1\", \"object_id\": \"te_taster_1_links_1\", \"topic\": \"haus/io/wohnung/k7/di15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K7\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"TE 1 links 2\", \"object_id\": \"te_taster_1_links_2\", \"topic\": \"haus/io/wohnung/k7/di16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"TE 1 rechts 1\", \"object_id\": \"te_taster_1_rechts_1\", \"topic\": \"haus/io/wohnung/k8/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"TE 1 rechts 2\", \"object_id\": \"te_taster_1_rechts_2\", \"topic\": \"haus/io/wohnung/k8/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"kontakt\", \"name\": \"GA De Kontakt (K8.3)\", \"object_id\": \"ga_kontakt_decke_k8_3\", \"topic\": \"haus/io/wohnung/k8/di3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"kontakt\", \"name\": \"WZ De Kontakt (K8.4)\", \"object_id\": \"wz_kontakt_decke_k8_4\", \"topic\": \"haus/io/wohnung/k8/di4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"WZ 4C rechts 1\", \"object_id\": \"wz_taster_4c_rechts_1\", \"topic\": \"haus/io/wohnung/k8/di5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"WZ 4C rechts 2\", \"object_id\": \"wz_taster_4c_rechts_2\", \"topic\": \"haus/io/wohnung/k8/di6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"EZ 1R-O links 1\", \"object_id\": \"ez_taster_1r_o_links_1\", \"topic\": \"haus/io/wohnung/k8/di7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"EZ 1R-O links 2\", \"object_id\": \"ez_taster_1r_o_links_2\", \"topic\": \"haus/io/wohnung/k8/di8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"EZ 1R-O rechts 1\", \"object_id\": \"ez_taster_1r_o_rechts_1\", \"topic\": \"haus/io/wohnung/k8/di9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"EZ 1R-O rechts 2\", \"object_id\": \"ez_taster_1r_o_rechts_2\", \"topic\": \"haus/io/wohnung/k8/di10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"EZ 1R-M links 1\", \"object_id\": \"ez_taster_1r_m_links_1\", \"topic\": \"haus/io/wohnung/k8/di11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"EZ 1R-M links 2\", \"object_id\": \"ez_taster_1r_m_links_2\", \"topic\": \"haus/io/wohnung/k8/di12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"EZ 1R-M rechts 1\", \"object_id\": \"ez_taster_1r_m_rechts_1\", \"topic\": \"haus/io/wohnung/k8/di13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"EZ 1R-M rechts 2\", \"object_id\": \"ez_taster_1r_m_rechts_2\", \"topic\": \"haus/io/wohnung/k8/di14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"EZ 1R-U links 1\", \"object_id\": \"ez_taster_1r_u_links_1\", \"topic\": \"haus/io/wohnung/k8/di15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K8\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"EZ 1R-U links 2\", \"object_id\": \"ez_taster_1r_u_links_2\", \"topic\": \"haus/io/wohnung/k8/di16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K9\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"EZ 1R-U rechts 1\", \"object_id\": \"ez_taster_1r_u_rechts_1\", \"topic\": \"haus/io/wohnung/k9/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K9\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"EZ 1R-U rechts 2\", \"object_id\": \"ez_taster_1r_u_rechts_2\", \"topic\": \"haus/io/wohnung/k9/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K9\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"WZ 5K rechts 1\", \"object_id\": \"wz_taster_5k_rechts_1\", \"topic\": \"haus/io/wohnung/k9/di3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K9\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"WZ 5K rechts 2\", \"object_id\": \"wz_taster_5k_rechts_2\", \"topic\": \"haus/io/wohnung/k9/di4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K9\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K9 DI5 (frei)\", \"object_id\": \"io_wohnung_k9_di5\", \"topic\": \"haus/io/wohnung/k9/di5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K9\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K9 DI6 (frei)\", \"object_id\": \"io_wohnung_k9_di6\", \"topic\": \"haus/io/wohnung/k9/di6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K9\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K9 DI7 (frei)\", \"object_id\": \"io_wohnung_k9_di7\", \"topic\": \"haus/io/wohnung/k9/di7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K9\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K9 DI8 (frei)\", \"object_id\": \"io_wohnung_k9_di8\", \"topic\": \"haus/io/wohnung/k9/di8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"heizventil\", \"name\": \"SZ Heating logic (K10.1)\", \"object_id\": \"ausgang_sz_heating_logic_k10_1\", \"topic\": \"haus/io/wohnung/k10/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"heizventil\", \"name\": \"K1 Heating logic (K10.2)\", \"object_id\": \"ausgang_k1_heating_logic_k10_2\", \"topic\": \"haus/io/wohnung/k10/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 3, \"rolle\": \"heizventil\", \"name\": \"K2 Heating logic (K10.3)\", \"object_id\": \"ausgang_k2_heating_logic_k10_3\", \"topic\": \"haus/io/wohnung/k10/do3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 4, \"rolle\": \"heizventil\", \"name\": \"BÜr Heating logic (K10.4)\", \"object_id\": \"ausgang_buer_heating_logic_k10_4\", \"topic\": \"haus/io/wohnung/k10/do4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 5, \"rolle\": \"heizventil\", \"name\": \"BÜg Heating logic (K10.5)\", \"object_id\": \"ausgang_bueg_heating_logic_k10_5\", \"topic\": \"haus/io/wohnung/k10/do5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 6, \"rolle\": \"heizventil\", \"name\": \"KÜ Heating logic (K10.6)\", \"object_id\": \"ausgang_kue_heating_logic_k10_6\", \"topic\": \"haus/io/wohnung/k10/do6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 7, \"rolle\": \"heizventil\", \"name\": \"EZ Heating logic (K10.7)\", \"object_id\": \"ausgang_ez_heating_logic_k10_7\", \"topic\": \"haus/io/wohnung/k10/do7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 8, \"rolle\": \"heizventil\", \"name\": \"WZ Heating logic (K10.8)\", \"object_id\": \"ausgang_wz_heating_logic_k10_8\", \"topic\": \"haus/io/wohnung/k10/do8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 9, \"rolle\": \"heizventil\", \"name\": \"TE Heating logic (K10.9)\", \"object_id\": \"ausgang_te_heating_logic_k10_9\", \"topic\": \"haus/io/wohnung/k10/do9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 10, \"rolle\": \"heizventil\", \"name\": \"PA Heating logic (K10.10)\", \"object_id\": \"ausgang_pa_heating_logic_k10_10\", \"topic\": \"haus/io/wohnung/k10/do10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 11, \"rolle\": \"heizventil\", \"name\": \"WE Heating logic (K10.11)\", \"object_id\": \"ausgang_we_heating_logic_k10_11\", \"topic\": \"haus/io/wohnung/k10/do11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 12, \"rolle\": \"licht\", \"name\": \"SZ Licht Bett links (K10.12)\", \"object_id\": \"ausgang_sz_licht_bett_links_k10_12\", \"topic\": \"haus/io/wohnung/k10/do12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 13, \"rolle\": \"licht\", \"name\": \"SZ Licht Bett rechts (K10.13)\", \"object_id\": \"ausgang_sz_licht_bett_rechts_k10_13\", \"topic\": \"haus/io/wohnung/k10/do13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 14, \"rolle\": \"licht\", \"name\": \"WCö Dimlight (K10.14)\", \"object_id\": \"ausgang_wcoe_dimlight_k10_14\", \"topic\": \"haus/io/wohnung/k10/do14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 15, \"rolle\": \"licht\", \"name\": \"WZ Licht Gang (K10.15)\", \"object_id\": \"ausgang_wz_licht_gang_k10_15\", \"topic\": \"haus/io/wohnung/k10/do15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K10\", \"art\": \"do\", \"kanal\": 16, \"rolle\": \"licht\", \"name\": \"BÜr Dimlight (K10.16)\", \"object_id\": \"ausgang_buer_dimlight_k10_16\", \"topic\": \"haus/io/wohnung/k10/do16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"licht\", \"name\": \"BÜg Dimlight (K11.1)\", \"object_id\": \"ausgang_bueg_dimlight_k11_1\", \"topic\": \"haus/io/wohnung/k11/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"licht\", \"name\": \"KÜ Licht Decke (K11.2)\", \"object_id\": \"ausgang_kue_licht_decke_k11_2\", \"topic\": \"haus/io/wohnung/k11/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 3, \"rolle\": \"licht\", \"name\": \"KÜ Spot Decke (K11.3)\", \"object_id\": \"ausgang_kue_spot_decke_k11_3\", \"topic\": \"haus/io/wohnung/k11/do3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 4, \"rolle\": \"licht\", \"name\": \"BA Licht Spiegel rechts (K11.4)\", \"object_id\": \"ausgang_ba_licht_spiegel_rechts_k11_4\", \"topic\": \"haus/io/wohnung/k11/do4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 5, \"rolle\": \"licht\", \"name\": \"BA Licht Spiegel links (K11.5)\", \"object_id\": \"ausgang_ba_licht_spiegel_links_k11_5\", \"topic\": \"haus/io/wohnung/k11/do5\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 6, \"rolle\": \"tueroeffner\", \"name\": \"Glocke (K11.6)\", \"object_id\": \"ausgang_glocke_k11_6\", \"topic\": \"haus/io/wohnung/k11/do6\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 7, \"rolle\": \"licht\", \"name\": \"EZ Licht Decke / WZ Decke (K11.7)\", \"object_id\": \"ausgang_ez_licht_decke_wz_decke_k11_7\", \"topic\": \"haus/io/wohnung/k11/do7\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 8, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K11 DO8 (frei)\", \"object_id\": \"io_wohnung_k11_do8\", \"topic\": \"haus/io/wohnung/k11/do8\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 9, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K11 DO9 (frei)\", \"object_id\": \"io_wohnung_k11_do9\", \"topic\": \"haus/io/wohnung/k11/do9\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 10, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K11 DO10 (frei)\", \"object_id\": \"io_wohnung_k11_do10\", \"topic\": \"haus/io/wohnung/k11/do10\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 11, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K11 DO11 (frei)\", \"object_id\": \"io_wohnung_k11_do11\", \"topic\": \"haus/io/wohnung/k11/do11\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 12, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K11 DO12 (frei)\", \"object_id\": \"io_wohnung_k11_do12\", \"topic\": \"haus/io/wohnung/k11/do12\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 13, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K11 DO13 (frei)\", \"object_id\": \"io_wohnung_k11_do13\", \"topic\": \"haus/io/wohnung/k11/do13\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 14, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K11 DO14 (frei)\", \"object_id\": \"io_wohnung_k11_do14\", \"topic\": \"haus/io/wohnung/k11/do14\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 15, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K11 DO15 (frei)\", \"object_id\": \"io_wohnung_k11_do15\", \"topic\": \"haus/io/wohnung/k11/do15\"}, {\"koppler\": \"wohnung\", \"modul\": \"K11\", \"art\": \"do\", \"kanal\": 16, \"rolle\": \"frei\", \"name\": \"Wago Wohnung K11 DO16 (frei)\", \"object_id\": \"io_wohnung_k11_do16\", \"topic\": \"haus/io/wohnung/k11/do16\"}, {\"koppler\": \"wohnung\", \"modul\": \"K12\", \"art\": \"ai\", \"kanal\": 1, \"rolle\": \"temperatur\", \"name\": \"SZ Temperatur\", \"object_id\": \"sz_temperatur\", \"topic\": \"haus/io/wohnung/k12/ai1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K12\", \"art\": \"ai\", \"kanal\": 2, \"rolle\": \"temperatur\", \"name\": \"K1 Temperatur\", \"object_id\": \"k1_temperatur\", \"topic\": \"haus/io/wohnung/k12/ai2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K12\", \"art\": \"ai\", \"kanal\": 3, \"rolle\": \"temperatur\", \"name\": \"K2 Temperatur\", \"object_id\": \"k2_temperatur\", \"topic\": \"haus/io/wohnung/k12/ai3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K12\", \"art\": \"ai\", \"kanal\": 4, \"rolle\": \"temperatur\", \"name\": \"BÜr Temperatur\", \"object_id\": \"buer_temperatur\", \"topic\": \"haus/io/wohnung/k12/ai4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K13\", \"art\": \"ai\", \"kanal\": 1, \"rolle\": \"temperatur\", \"name\": \"BÜg Temperatur\", \"object_id\": \"bueg_temperatur\", \"topic\": \"haus/io/wohnung/k13/ai1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K13\", \"art\": \"ai\", \"kanal\": 2, \"rolle\": \"temperatur\", \"name\": \"KÜ Temperatur\", \"object_id\": \"kue_temperatur\", \"topic\": \"haus/io/wohnung/k13/ai2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K13\", \"art\": \"ai\", \"kanal\": 3, \"rolle\": \"temperatur\", \"name\": \"EZ Temperatur\", \"object_id\": \"ez_temperatur\", \"topic\": \"haus/io/wohnung/k13/ai3\"}, {\"koppler\": \"wohnung\", \"modul\": \"K13\", \"art\": \"ai\", \"kanal\": 4, \"rolle\": \"temperatur\", \"name\": \"WZ Temperatur\", \"object_id\": \"wz_temperatur\", \"topic\": \"haus/io/wohnung/k13/ai4\"}, {\"koppler\": \"wohnung\", \"modul\": \"K14\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"eingang\", \"name\": \"WCp (K14.1)\", \"object_id\": \"wcp_eingang_k14_1\", \"topic\": \"haus/io/wohnung/k14/di1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K14\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"eingang\", \"name\": \"Wcö (K14.2)\", \"object_id\": \"wcoe_eingang_k14_2\", \"topic\": \"haus/io/wohnung/k14/di2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K15\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"SZ Raff SO (K15.1)\", \"object_id\": \"ausgang_sz_raff_so_k15_1\", \"topic\": \"haus/io/wohnung/k15/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K15\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"SZ Raff SO (K15.2)\", \"object_id\": \"ausgang_sz_raff_so_k15_2\", \"topic\": \"haus/io/wohnung/k15/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K16\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"K1 Raff SO (K16.1)\", \"object_id\": \"ausgang_k1_raff_so_k16_1\", \"topic\": \"haus/io/wohnung/k16/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K16\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"K1 Raff SO (K16.2)\", \"object_id\": \"ausgang_k1_raff_so_k16_2\", \"topic\": \"haus/io/wohnung/k16/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K17\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"K1 Raff SW (K17.1)\", \"object_id\": \"ausgang_k1_raff_sw_k17_1\", \"topic\": \"haus/io/wohnung/k17/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K17\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"K1 Raff SW (K17.2)\", \"object_id\": \"ausgang_k1_raff_sw_k17_2\", \"topic\": \"haus/io/wohnung/k17/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K18\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"K2 Raff S (K18.1)\", \"object_id\": \"ausgang_k2_raff_s_k18_1\", \"topic\": \"haus/io/wohnung/k18/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K18\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"K2 Raff S (K18.2)\", \"object_id\": \"ausgang_k2_raff_s_k18_2\", \"topic\": \"haus/io/wohnung/k18/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K19\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"WZ Raff S (K19.1)\", \"object_id\": \"ausgang_wz_raff_s_k19_1\", \"topic\": \"haus/io/wohnung/k19/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K19\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"WZ Raff S (K19.2)\", \"object_id\": \"ausgang_wz_raff_s_k19_2\", \"topic\": \"haus/io/wohnung/k19/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K20\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"EZ Raff SO (K20.1)\", \"object_id\": \"ausgang_ez_raff_so_k20_1\", \"topic\": \"haus/io/wohnung/k20/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K20\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"EZ Raff SO (K20.2)\", \"object_id\": \"ausgang_ez_raff_so_k20_2\", \"topic\": \"haus/io/wohnung/k20/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K21\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"EZ Raff SW (K21.1)\", \"object_id\": \"ausgang_ez_raff_sw_k21_1\", \"topic\": \"haus/io/wohnung/k21/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K21\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"EZ Raff SW (K21.2)\", \"object_id\": \"ausgang_ez_raff_sw_k21_2\", \"topic\": \"haus/io/wohnung/k21/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K22\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"EZ Raff SW Tür (K22.1)\", \"object_id\": \"ausgang_ez_raff_sw_tuer_k22_1\", \"topic\": \"haus/io/wohnung/k22/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K22\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"EZ Raff SW Tür (K22.2)\", \"object_id\": \"ausgang_ez_raff_sw_tuer_k22_2\", \"topic\": \"haus/io/wohnung/k22/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K23\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"KÜ Raff SW (K23.1)\", \"object_id\": \"ausgang_kue_raff_sw_k23_1\", \"topic\": \"haus/io/wohnung/k23/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K23\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"KÜ Raff SW (K23.2)\", \"object_id\": \"ausgang_kue_raff_sw_k23_2\", \"topic\": \"haus/io/wohnung/k23/do2\"}, {\"koppler\": \"wohnung\", \"modul\": \"K24\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"KÜ Raff NW (K24.1)\", \"object_id\": \"ausgang_kue_raff_nw_k24_1\", \"topic\": \"haus/io/wohnung/k24/do1\"}, {\"koppler\": \"wohnung\", \"modul\": \"K24\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"KÜ Raff NW (K24.2)\", \"object_id\": \"ausgang_kue_raff_nw_k24_2\", \"topic\": \"haus/io/wohnung/k24/do2\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"GA Vo-O links 1\", \"object_id\": \"ga_taster_vo_o_links_1\", \"topic\": \"haus/io/garage/k50/di1\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"GA Vo-O links 2\", \"object_id\": \"ga_taster_vo_o_links_2\", \"topic\": \"haus/io/garage/k50/di2\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"GA Vo-O rechts 1\", \"object_id\": \"ga_taster_vo_o_rechts_1\", \"topic\": \"haus/io/garage/k50/di3\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"GA Vo-O rechts 2\", \"object_id\": \"ga_taster_vo_o_rechts_2\", \"topic\": \"haus/io/garage/k50/di4\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"GA Vo-U links 1\", \"object_id\": \"ga_taster_vo_u_links_1\", \"topic\": \"haus/io/garage/k50/di5\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"GA Vo-U links 2\", \"object_id\": \"ga_taster_vo_u_links_2\", \"topic\": \"haus/io/garage/k50/di6\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"GA Vo-U rechts 1\", \"object_id\": \"ga_taster_vo_u_rechts_1\", \"topic\": \"haus/io/garage/k50/di7\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"GA Vo-U rechts 2\", \"object_id\": \"ga_taster_vo_u_rechts_2\", \"topic\": \"haus/io/garage/k50/di8\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"GA Hi-O links 1\", \"object_id\": \"ga_taster_hi_o_links_1\", \"topic\": \"haus/io/garage/k50/di9\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"GA Hi-O links 2\", \"object_id\": \"ga_taster_hi_o_links_2\", \"topic\": \"haus/io/garage/k50/di10\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"GA Hi-O rechts 1\", \"object_id\": \"ga_taster_hi_o_rechts_1\", \"topic\": \"haus/io/garage/k50/di11\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"GA Hi-O rechts 2\", \"object_id\": \"ga_taster_hi_o_rechts_2\", \"topic\": \"haus/io/garage/k50/di12\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"GA Hi-U links 1\", \"object_id\": \"ga_taster_hi_u_links_1\", \"topic\": \"haus/io/garage/k50/di13\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"GA Hi-U links 2\", \"object_id\": \"ga_taster_hi_u_links_2\", \"topic\": \"haus/io/garage/k50/di14\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"GA Hi-U rechts 1\", \"object_id\": \"ga_taster_hi_u_rechts_1\", \"topic\": \"haus/io/garage/k50/di15\"}, {\"koppler\": \"garage\", \"modul\": \"K50\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"GA Hi-U rechts 2\", \"object_id\": \"ga_taster_hi_u_rechts_2\", \"topic\": \"haus/io/garage/k50/di16\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"GA PA-O links 1\", \"object_id\": \"ga_taster_pa_o_links_1\", \"topic\": \"haus/io/garage/k51/di1\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"GA PA-O links 2\", \"object_id\": \"ga_taster_pa_o_links_2\", \"topic\": \"haus/io/garage/k51/di2\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"GA PA-O rechts 1\", \"object_id\": \"ga_taster_pa_o_rechts_1\", \"topic\": \"haus/io/garage/k51/di3\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"GA PA-O rechts 2\", \"object_id\": \"ga_taster_pa_o_rechts_2\", \"topic\": \"haus/io/garage/k51/di4\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"GA PA-U links 1\", \"object_id\": \"ga_taster_pa_u_links_1\", \"topic\": \"haus/io/garage/k51/di5\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"GA PA-U links 2\", \"object_id\": \"ga_taster_pa_u_links_2\", \"topic\": \"haus/io/garage/k51/di6\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"GA PA-U rechts 1\", \"object_id\": \"ga_taster_pa_u_rechts_1\", \"topic\": \"haus/io/garage/k51/di7\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"GA PA-U rechts 2\", \"object_id\": \"ga_taster_pa_u_rechts_2\", \"topic\": \"haus/io/garage/k51/di8\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"WE 1 links 1\", \"object_id\": \"we_taster_1_links_1\", \"topic\": \"haus/io/garage/k51/di9\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"WE 1 links 2\", \"object_id\": \"we_taster_1_links_2\", \"topic\": \"haus/io/garage/k51/di10\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"WE 1 rechts 1\", \"object_id\": \"we_taster_1_rechts_1\", \"topic\": \"haus/io/garage/k51/di11\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"WE 1 rechts 2\", \"object_id\": \"we_taster_1_rechts_2\", \"topic\": \"haus/io/garage/k51/di12\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"PA VR-O links 1\", \"object_id\": \"pa_taster_vr_o_links_1\", \"topic\": \"haus/io/garage/k51/di13\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"PA VR-O links 2\", \"object_id\": \"pa_taster_vr_o_links_2\", \"topic\": \"haus/io/garage/k51/di14\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"PA VR-U links 1\", \"object_id\": \"pa_taster_vr_u_links_1\", \"topic\": \"haus/io/garage/k51/di15\"}, {\"koppler\": \"garage\", \"modul\": \"K51\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"PA VR-U links 2\", \"object_id\": \"pa_taster_vr_u_links_2\", \"topic\": \"haus/io/garage/k51/di16\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"PA VR-U rechts 1\", \"object_id\": \"pa_taster_vr_u_rechts_1\", \"topic\": \"haus/io/garage/k52/di1\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"PA VR-U rechts 2\", \"object_id\": \"pa_taster_vr_u_rechts_2\", \"topic\": \"haus/io/garage/k52/di2\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"taster\", \"name\": \"PA BA-L links 1\", \"object_id\": \"pa_taster_ba_l_links_1\", \"topic\": \"haus/io/garage/k52/di3\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"taster\", \"name\": \"PA BA-L links 2\", \"object_id\": \"pa_taster_ba_l_links_2\", \"topic\": \"haus/io/garage/k52/di4\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"taster\", \"name\": \"PA BA-R links 1\", \"object_id\": \"pa_taster_ba_r_links_1\", \"topic\": \"haus/io/garage/k52/di5\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"taster\", \"name\": \"PA BA-R links 2\", \"object_id\": \"pa_taster_ba_r_links_2\", \"topic\": \"haus/io/garage/k52/di6\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"taster\", \"name\": \"PA BA-R rechts 1\", \"object_id\": \"pa_taster_ba_r_rechts_1\", \"topic\": \"haus/io/garage/k52/di7\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"taster\", \"name\": \"PA BA-R rechts 2\", \"object_id\": \"pa_taster_ba_r_rechts_2\", \"topic\": \"haus/io/garage/k52/di8\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"taster\", \"name\": \"PA GA-O links 1\", \"object_id\": \"pa_taster_ga_o_links_1\", \"topic\": \"haus/io/garage/k52/di9\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"taster\", \"name\": \"PA GA-O links 2\", \"object_id\": \"pa_taster_ga_o_links_2\", \"topic\": \"haus/io/garage/k52/di10\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"taster\", \"name\": \"PA GA-U links 1\", \"object_id\": \"pa_taster_ga_u_links_1\", \"topic\": \"haus/io/garage/k52/di11\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"taster\", \"name\": \"PA GA-U links 2\", \"object_id\": \"pa_taster_ga_u_links_2\", \"topic\": \"haus/io/garage/k52/di12\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"taster\", \"name\": \"PA GA-U rechts 1\", \"object_id\": \"pa_taster_ga_u_rechts_1\", \"topic\": \"haus/io/garage/k52/di13\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"taster\", \"name\": \"PA GA-U rechts 2\", \"object_id\": \"pa_taster_ga_u_rechts_2\", \"topic\": \"haus/io/garage/k52/di14\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"taster\", \"name\": \"TE 1 links 1\", \"object_id\": \"te_taster_1_links_1_2\", \"topic\": \"haus/io/garage/k52/di15\"}, {\"koppler\": \"garage\", \"modul\": \"K52\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"taster\", \"name\": \"TE 1 links 2\", \"object_id\": \"te_taster_1_links_2_2\", \"topic\": \"haus/io/garage/k52/di16\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"taster\", \"name\": \"VR TÜ links 1\", \"object_id\": \"vr_taster_tue_links_1\", \"topic\": \"haus/io/garage/k53/di1\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"taster\", \"name\": \"VR TÜ links 2\", \"object_id\": \"vr_taster_tue_links_2\", \"topic\": \"haus/io/garage/k53/di2\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"kontakt\", \"name\": \"VR De Kontakt (K53.3)\", \"object_id\": \"vr_kontakt_decke_k53_3\", \"topic\": \"haus/io/garage/k53/di3\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"kontakt\", \"name\": \"Aus Sü Kontakt (K53.4)\", \"object_id\": \"aus_kontakt_sue_k53_4\", \"topic\": \"haus/io/garage/k53/di4\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"kontakt\", \"name\": \"Aus EZ Kontakt (K53.5)\", \"object_id\": \"aus_kontakt_ez_k53_5\", \"topic\": \"haus/io/garage/k53/di5\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"kontakt\", \"name\": \"Aus Tür Kontakt (K53.6)\", \"object_id\": \"aus_kontakt_tuer_k53_6\", \"topic\": \"haus/io/garage/k53/di6\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"kontakt\", \"name\": \"WE Fen Kontakt (K53.7)\", \"object_id\": \"we_kontakt_fenster_k53_7\", \"topic\": \"haus/io/garage/k53/di7\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"kontakt\", \"name\": \"TE Fen Kontakt (K53.8)\", \"object_id\": \"te_kontakt_fenster_k53_8\", \"topic\": \"haus/io/garage/k53/di8\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"kontakt\", \"name\": \"BA Fen Kontakt (K53.9)\", \"object_id\": \"ba_kontakt_fenster_k53_9\", \"topic\": \"haus/io/garage/k53/di9\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"kontakt\", \"name\": \"SR Fen Kontakt (K53.10)\", \"object_id\": \"sr_kontakt_fenster_k53_10\", \"topic\": \"haus/io/garage/k53/di10\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"kontakt\", \"name\": \"SZ Fen Kontakt (K53.11)\", \"object_id\": \"sz_kontakt_fenster_k53_11\", \"topic\": \"haus/io/garage/k53/di11\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"kontakt\", \"name\": \"K1 Fen Kontakt (K53.12)\", \"object_id\": \"k1_kontakt_fenster_k53_12\", \"topic\": \"haus/io/garage/k53/di12\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"kontakt\", \"name\": \"K1 Fen Kontakt (K53.13)\", \"object_id\": \"k1_kontakt_fenster_k53_13\", \"topic\": \"haus/io/garage/k53/di13\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"kontakt\", \"name\": \"K2 Fen Kontakt (K53.14)\", \"object_id\": \"k2_kontakt_fenster_k53_14\", \"topic\": \"haus/io/garage/k53/di14\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"kontakt\", \"name\": \"WZ Fen Kontakt (K53.15)\", \"object_id\": \"wz_kontakt_fenster_k53_15\", \"topic\": \"haus/io/garage/k53/di15\"}, {\"koppler\": \"garage\", \"modul\": \"K53\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"kontakt\", \"name\": \"EZ Fen Kontakt (K53.16)\", \"object_id\": \"ez_kontakt_fenster_k53_16\", \"topic\": \"haus/io/garage/k53/di16\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"kontakt\", \"name\": \"EZ Fen Kontakt (K54.1)\", \"object_id\": \"ez_kontakt_fenster_k54_1\", \"topic\": \"haus/io/garage/k54/di1\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"kontakt\", \"name\": \"EZ Tür Kontakt (K54.2)\", \"object_id\": \"ez_kontakt_tuer_k54_2\", \"topic\": \"haus/io/garage/k54/di2\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"kontakt\", \"name\": \"KÜ Fen Kontakt (K54.3)\", \"object_id\": \"kue_kontakt_fenster_k54_3\", \"topic\": \"haus/io/garage/k54/di3\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"kontakt\", \"name\": \"KÜ Fen Kontakt (K54.4)\", \"object_id\": \"kue_kontakt_fenster_k54_4\", \"topic\": \"haus/io/garage/k54/di4\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"kontakt\", \"name\": \"BÜg Fen Kontakt (K54.5)\", \"object_id\": \"bueg_kontakt_fenster_k54_5\", \"topic\": \"haus/io/garage/k54/di5\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"kontakt\", \"name\": \"BÜr Fen Kontakt (K54.6)\", \"object_id\": \"buer_kontakt_fenster_k54_6\", \"topic\": \"haus/io/garage/k54/di6\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"kontakt\", \"name\": \"VR Fen Kontakt (K54.7)\", \"object_id\": \"vr_kontakt_fenster_k54_7\", \"topic\": \"haus/io/garage/k54/di7\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"kontakt\", \"name\": \"PA Fen Kontakt (K54.8)\", \"object_id\": \"pa_kontakt_fenster_k54_8\", \"topic\": \"haus/io/garage/k54/di8\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 9, \"rolle\": \"kontakt\", \"name\": \"GA Tür Kontakt (K54.9)\", \"object_id\": \"ga_kontakt_tuer_k54_9\", \"topic\": \"haus/io/garage/k54/di9\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 10, \"rolle\": \"kontakt\", \"name\": \"GA Tor Kontakt (K54.10)\", \"object_id\": \"ga_kontakt_tor_k54_10\", \"topic\": \"haus/io/garage/k54/di10\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 11, \"rolle\": \"kontakt\", \"name\": \"GA Tor Kontakt (K54.11)\", \"object_id\": \"ga_kontakt_tor_k54_11\", \"topic\": \"haus/io/garage/k54/di11\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 12, \"rolle\": \"kontakt\", \"name\": \"GA Tür Kontakt (K54.12)\", \"object_id\": \"ga_kontakt_tuer_k54_12\", \"topic\": \"haus/io/garage/k54/di12\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 13, \"rolle\": \"eingang\", \"name\": \"Haus (K54.13)\", \"object_id\": \"haus_eingang_k54_13\", \"topic\": \"haus/io/garage/k54/di13\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 14, \"rolle\": \"eingang\", \"name\": \"Haus (K54.14)\", \"object_id\": \"haus_eingang_k54_14\", \"topic\": \"haus/io/garage/k54/di14\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 15, \"rolle\": \"eingang\", \"name\": \"Haus (K54.15)\", \"object_id\": \"haus_eingang_k54_15\", \"topic\": \"haus/io/garage/k54/di15\"}, {\"koppler\": \"garage\", \"modul\": \"K54\", \"art\": \"di\", \"kanal\": 16, \"rolle\": \"kontakt\", \"name\": \"Aus Tor Kontakt (K54.16)\", \"object_id\": \"aus_kontakt_tor_k54_16\", \"topic\": \"haus/io/garage/k54/di16\"}, {\"koppler\": \"garage\", \"modul\": \"K55\", \"art\": \"di\", \"kanal\": 1, \"rolle\": \"frei\", \"name\": \"Wago Garage K55 DI1 (frei)\", \"object_id\": \"io_garage_k55_di1\", \"topic\": \"haus/io/garage/k55/di1\"}, {\"koppler\": \"garage\", \"modul\": \"K55\", \"art\": \"di\", \"kanal\": 2, \"rolle\": \"frei\", \"name\": \"Wago Garage K55 DI2 (frei)\", \"object_id\": \"io_garage_k55_di2\", \"topic\": \"haus/io/garage/k55/di2\"}, {\"koppler\": \"garage\", \"modul\": \"K55\", \"art\": \"di\", \"kanal\": 3, \"rolle\": \"frei\", \"name\": \"Wago Garage K55 DI3 (frei)\", \"object_id\": \"io_garage_k55_di3\", \"topic\": \"haus/io/garage/k55/di3\"}, {\"koppler\": \"garage\", \"modul\": \"K55\", \"art\": \"di\", \"kanal\": 4, \"rolle\": \"frei\", \"name\": \"Wago Garage K55 DI4 (frei)\", \"object_id\": \"io_garage_k55_di4\", \"topic\": \"haus/io/garage/k55/di4\"}, {\"koppler\": \"garage\", \"modul\": \"K55\", \"art\": \"di\", \"kanal\": 5, \"rolle\": \"frei\", \"name\": \"Wago Garage K55 DI5 (frei)\", \"object_id\": \"io_garage_k55_di5\", \"topic\": \"haus/io/garage/k55/di5\"}, {\"koppler\": \"garage\", \"modul\": \"K55\", \"art\": \"di\", \"kanal\": 6, \"rolle\": \"frei\", \"name\": \"Wago Garage K55 DI6 (frei)\", \"object_id\": \"io_garage_k55_di6\", \"topic\": \"haus/io/garage/k55/di6\"}, {\"koppler\": \"garage\", \"modul\": \"K55\", \"art\": \"di\", \"kanal\": 7, \"rolle\": \"frei\", \"name\": \"Wago Garage K55 DI7 (frei)\", \"object_id\": \"io_garage_k55_di7\", \"topic\": \"haus/io/garage/k55/di7\"}, {\"koppler\": \"garage\", \"modul\": \"K55\", \"art\": \"di\", \"kanal\": 8, \"rolle\": \"frei\", \"name\": \"Wago Garage K55 DI8 (frei)\", \"object_id\": \"io_garage_k55_di8\", \"topic\": \"haus/io/garage/k55/di8\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"licht\", \"name\": \"Ga Hauptlicht (K56.1)\", \"object_id\": \"ausgang_ga_hauptlicht_k56_1\", \"topic\": \"haus/io/garage/k56/do1\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"licht\", \"name\": \"GA Gehlicht (K56.2)\", \"object_id\": \"ausgang_ga_gehlicht_k56_2\", \"topic\": \"haus/io/garage/k56/do2\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 3, \"rolle\": \"licht\", \"name\": \"WE Licht Decke (K56.3)\", \"object_id\": \"ausgang_we_licht_decke_k56_3\", \"topic\": \"haus/io/garage/k56/do3\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 4, \"rolle\": \"licht\", \"name\": \"PA Light Decke (K56.4)\", \"object_id\": \"ausgang_pa_light_decke_k56_4\", \"topic\": \"haus/io/garage/k56/do4\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 5, \"rolle\": \"licht\", \"name\": \"TE Licht Decke (K56.5)\", \"object_id\": \"ausgang_te_licht_decke_k56_5\", \"topic\": \"haus/io/garage/k56/do5\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 6, \"rolle\": \"licht\", \"name\": \"VR Dimlight (K56.6)\", \"object_id\": \"ausgang_vr_dimlight_k56_6\", \"topic\": \"haus/io/garage/k56/do6\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 7, \"rolle\": \"licht\", \"name\": \"[A] Ost Dimlight (K56.7)\", \"object_id\": \"ausgang_a_ost_dimlight_k56_7\", \"topic\": \"haus/io/garage/k56/do7\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 8, \"rolle\": \"licht\", \"name\": \"[A] Tor Dimlight (K56.8)\", \"object_id\": \"ausgang_a_tor_dimlight_k56_8\", \"topic\": \"haus/io/garage/k56/do8\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 9, \"rolle\": \"licht\", \"name\": \"[A] Eingang Dimlight (K56.9)\", \"object_id\": \"ausgang_a_eingang_dimlight_k56_9\", \"topic\": \"haus/io/garage/k56/do9\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 10, \"rolle\": \"licht\", \"name\": \"[A] Esszimmer Dimlight (K56.10)\", \"object_id\": \"ausgang_a_esszimmer_dimlight_k56_10\", \"topic\": \"haus/io/garage/k56/do10\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 11, \"rolle\": \"licht\", \"name\": \"[A] Terrasse L.R. Dimlight (K56.11)\", \"object_id\": \"ausgang_a_terrasse_l_r_dimlight_k56_11\", \"topic\": \"haus/io/garage/k56/do11\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 12, \"rolle\": \"ausgang\", \"name\": \"GA R12 (K56.12)\", \"object_id\": \"ausgang_ga_k56_12\", \"topic\": \"haus/io/garage/k56/do12\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 13, \"rolle\": \"ausgang\", \"name\": \"GA R13 (K56.13)\", \"object_id\": \"ausgang_ga_k56_13\", \"topic\": \"haus/io/garage/k56/do13\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 14, \"rolle\": \"ausgang\", \"name\": \"VR R14 (K56.14)\", \"object_id\": \"ausgang_vr_k56_14\", \"topic\": \"haus/io/garage/k56/do14\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 15, \"rolle\": \"ausgang\", \"name\": \"Aus R15 (K56.15)\", \"object_id\": \"ausgang_aus_k56_15\", \"topic\": \"haus/io/garage/k56/do15\"}, {\"koppler\": \"garage\", \"modul\": \"K56\", \"art\": \"do\", \"kanal\": 16, \"rolle\": \"licht\", \"name\": \"[A] Terrasse M Dimlight (K56.16)\", \"object_id\": \"ausgang_a_terrasse_m_dimlight_k56_16\", \"topic\": \"haus/io/garage/k56/do16\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"wp-sgready\", \"name\": \"Wärmepumpe Anheben (K57.1)\", \"object_id\": \"ausgang_waermepumpe_anheben_k57_1\", \"topic\": \"haus/io/garage/k57/do1\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO2 (frei)\", \"object_id\": \"io_garage_k57_do2\", \"topic\": \"haus/io/garage/k57/do2\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 3, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO3 (frei)\", \"object_id\": \"io_garage_k57_do3\", \"topic\": \"haus/io/garage/k57/do3\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 4, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO4 (frei)\", \"object_id\": \"io_garage_k57_do4\", \"topic\": \"haus/io/garage/k57/do4\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 5, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO5 (frei)\", \"object_id\": \"io_garage_k57_do5\", \"topic\": \"haus/io/garage/k57/do5\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 6, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO6 (frei)\", \"object_id\": \"io_garage_k57_do6\", \"topic\": \"haus/io/garage/k57/do6\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 7, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO7 (frei)\", \"object_id\": \"io_garage_k57_do7\", \"topic\": \"haus/io/garage/k57/do7\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 8, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO8 (frei)\", \"object_id\": \"io_garage_k57_do8\", \"topic\": \"haus/io/garage/k57/do8\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 9, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO9 (frei)\", \"object_id\": \"io_garage_k57_do9\", \"topic\": \"haus/io/garage/k57/do9\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 10, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO10 (frei)\", \"object_id\": \"io_garage_k57_do10\", \"topic\": \"haus/io/garage/k57/do10\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 11, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO11 (frei)\", \"object_id\": \"io_garage_k57_do11\", \"topic\": \"haus/io/garage/k57/do11\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 12, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO12 (frei)\", \"object_id\": \"io_garage_k57_do12\", \"topic\": \"haus/io/garage/k57/do12\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 13, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO13 (frei)\", \"object_id\": \"io_garage_k57_do13\", \"topic\": \"haus/io/garage/k57/do13\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 14, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO14 (frei)\", \"object_id\": \"io_garage_k57_do14\", \"topic\": \"haus/io/garage/k57/do14\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 15, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO15 (frei)\", \"object_id\": \"io_garage_k57_do15\", \"topic\": \"haus/io/garage/k57/do15\"}, {\"koppler\": \"garage\", \"modul\": \"K57\", \"art\": \"do\", \"kanal\": 16, \"rolle\": \"frei\", \"name\": \"Wago Garage K57 DO16 (frei)\", \"object_id\": \"io_garage_k57_do16\", \"topic\": \"haus/io/garage/k57/do16\"}, {\"koppler\": \"garage\", \"modul\": \"K58\", \"art\": \"ai\", \"kanal\": 1, \"rolle\": \"temperatur\", \"name\": \"TE Temperatur\", \"object_id\": \"te_temperatur\", \"topic\": \"haus/io/garage/k58/ai1\"}, {\"koppler\": \"garage\", \"modul\": \"K58\", \"art\": \"ai\", \"kanal\": 2, \"rolle\": \"temperatur\", \"name\": \"WE Temperatur\", \"object_id\": \"we_temperatur\", \"topic\": \"haus/io/garage/k58/ai2\"}, {\"koppler\": \"garage\", \"modul\": \"K58\", \"art\": \"ai\", \"kanal\": 3, \"rolle\": \"temperatur\", \"name\": \"PA Temperatur\", \"object_id\": \"pa_temperatur\", \"topic\": \"haus/io/garage/k58/ai3\"}, {\"koppler\": \"garage\", \"modul\": \"K58\", \"art\": \"ai\", \"kanal\": 4, \"rolle\": \"temperatur\", \"name\": \"GA Temperatur\", \"object_id\": \"ga_temperatur\", \"topic\": \"haus/io/garage/k58/ai4\"}, {\"koppler\": \"garage\", \"modul\": \"K59\", \"art\": \"do\", \"kanal\": 1, \"rolle\": \"raffstore\", \"name\": \"PA Raff (K59.1)\", \"object_id\": \"ausgang_pa_raff_k59_1\", \"topic\": \"haus/io/garage/k59/do1\"}, {\"koppler\": \"garage\", \"modul\": \"K59\", \"art\": \"do\", \"kanal\": 2, \"rolle\": \"raffstore\", \"name\": \"PA Raff (K59.2)\", \"object_id\": \"ausgang_pa_raff_k59_2\", \"topic\": \"haus/io/garage/k59/do2\"}];\nconst avail = [{topic: 'haus/nodered/status'}];\nconst dev = k => ({identifiers: ['peter_wago_' + k], name: 'Wago ' + (k === 'wohnung' ? 'Wohnung' : 'Garage'),\n                   manufacturer: 'WAGO', model: '750-352'});\nconst out = [];\nfor (const r of T) {\n    const uid = 'peter_' + r.koppler + '_' + r.modul.toLowerCase() + '_' + r.art + r.kanal;\n    const base = {name: r.name, unique_id: uid, object_id: r.object_id, state_topic: r.topic,\n                  availability: avail, device: dev(r.koppler)};\n    if (r.art === 'ai') {\n        out.push({topic: 'homeassistant/sensor/' + uid + '/config', retain: true, payload: JSON.stringify(\n            Object.assign(base, {device_class: 'temperature', unit_of_measurement: '°C', state_class: 'measurement'}))});\n    } else {\n        out.push({topic: 'homeassistant/binary_sensor/' + uid + '/config', retain: true, payload: JSON.stringify(\n            Object.assign(base, {payload_on: 'ON', payload_off: 'OFF'}))});\n        if (r.rolle === 'taster') {\n            out.push({topic: 'homeassistant/event/' + uid + '/config', retain: true, payload: JSON.stringify({\n                name: r.name + ' Ereignis', unique_id: uid + '_event', object_id: r.object_id + '_ereignis',\n                state_topic: r.topic + '/event', event_types: ['kurz', 'lang', 'lang_ende'],\n                availability: avail, device: dev(r.koppler)})});\n        }\n    }\n}\nnode.status({fill: 'green', shape: 'dot', text: out.length + ' Discovery-Nachrichten'});\nreturn [out];\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 450,
+  "y": 720,
+  "wires": [
+   [
+    "b1a70d35305abd36"
+   ]
+  ]
+ }
+]
