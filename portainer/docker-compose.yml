@@ -4,11 +4,13 @@
 #   Daten:          /srv/docker/portainer/data
 #   Update:         cd /srv/docker/portainer && docker compose pull && docker compose up -d
 # Aenderungen hier im Repo danach manuell nach /srv/docker/portainer kopieren.
+# Business Edition (gratis bis 3 Nodes, gleiche Lizenz wie docker-stacks): noetig fuer
+# "Enable relative path volumes" bei Git-Stacks.
 name: portainer-host
 
 services:
   portainer:
-    image: portainer/portainer-ce:2.45.5
+    image: portainer/portainer-ee:2.45.5
     container_name: portainer
     restart: unless-stopped
     logging:
