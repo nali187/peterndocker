@@ -72,6 +72,7 @@ Originale bei Paul in Bitwarden. Nie Ausgaben anfordern, die Passwörter oder To
 - Bash mit `set -euo pipefail`: `grep` ohne Treffer in Pipeline/`$( … )` beendet still → `|| true`.
 - systemd-Services haben kein `$HOME` → für restic `Environment=HOME=/root`.
 - restic aus bookworm ist 0.14, neuere Optionen fehlen.
+- Mosquitto 2.0: Passwortdatei muss 1883:1883 gehoeren (nicht root), sonst startet der Broker ohne Auth-Datei.
 
 ## Commits
 
