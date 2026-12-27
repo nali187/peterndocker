@@ -17,8 +17,15 @@ Zentrale 192.168.0.210, UDP 53280, jeder Befehl sind 3 Byte: `[Befehl, Zone, Wer
 | `3D z 00` | Zonennamen lesen, Antwort ab Byte 5 Text | App |
 
 „NEXT-Konfiguration“ ist im Haus in Betrieb. „App“ stammt aus dem Quelltext von
-[Pisellino84/UdpNative](https://github.com/Pisellino84/UdpNative) (keine Herstellerunterlage) und ist an dieser
-Anlage **ungetestet**. `04 z 00` und Port stimmen in beiden Quellen überein.
+[Pisellino84/UdpNative](https://github.com/Pisellino84/UdpNative) (keine Herstellerunterlage).
+
+**Am Pi getestet (2026-12-27):** Zustand und Namen aller 9 Zonen lesbar; nächste Quelle, lauter, leiser und aus an Zone 2.
+**An der Anlage ungetestet:** ein, umschalten, Lautstärke setzen, Quelle setzen, stumm/laut.
+
+- Die Zentrale antwortet nur an Port 53280, egal von welchem Port die Frage kam. Der Node-RED-Container muss ihn
+  deshalb veröffentlichen. Vermutung: Sie antwortet von einem anderen Absenderport, dann hilft Dockers NAT allein nicht.
+- „Nächste Quelle“ schaltet eine ausgeschaltete Zone ein und lässt die Quelle dabei unverändert.
+- Ein Schritt lauter/leiser sind 3 Einheiten. Übliche Lautstärken liegen zwischen 40 und 65.
 
 Die Befehle sind unabhängig vom Absender, NEXTos kann beim Testen weiterlaufen. Beim Nachbau der Taster gilt das
 nicht: Solange NEXTos läuft, dürfen die Wandtaster in Node-RED nichts senden, sonst wirkt jeder Druck doppelt.
@@ -32,11 +39,15 @@ python3 tools/tutondo_test.py setzen --zone 2 quelle_weiter
 ```
 
 `lesen` verändert nichts. `setzen` liest vorher und nachher und endet mit `ERGEBNIS: OK` oder `FEHLER`.
-Das Skript lief bisher nur gegen eine Nachbildung, die nach dem App-Quelltext gebaut ist.
+Seit der Node-RED-Container Port 53280 belegt, meldet das Skript „keine Antwort“. Zum Testen dann den Flow benutzen.
+
+## Node-RED-Flow
+
+`nodered/flows/musik.json`, Topics und Einrichtung in `nodered/flows/README.md`.
+
+Halten der Taste (Wunsch Paul, 2026-12-27): In NEXTos gibt es pro langem Druck einen Schritt. Der Flow wiederholt
+den Schritt alle 0,4 s bis zum Loslassen, höchstens 5 s lang.
 
 ## Offen
 
-- Antwortet die Zentrale auf jeden Absenderport oder nur auf 53280? Bei „nur 53280“ muss der Node-RED-Container
-  diesen UDP-Port veröffentlichen, sonst kommt kein Zustand an.
-- Schaltet „nächste Quelle“ eine ausgeschaltete Zone ein? An den Tastern gibt es keinen eigenen Ein-Befehl.
-- Wiederholt NEXTos „lauter/leiser“, solange die Taste gehalten wird, oder nur ein Schritt pro langem Druck?
+- Namen der Quellen 0–7. Danach `quellen: [...]` (8 Einträge) unter `tutondo` in `logic.yaml` ergänzen und Flow neu erzeugen.
