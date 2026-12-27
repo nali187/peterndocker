@@ -63,7 +63,7 @@ Rückmeldung über Analogsensoren: `L1/L2/L3 Warmwasser Dimmer Leistung`, `L1 He
 ## C. Audio — in Chat erwähnt, nicht in den Dateien
 
 - 4× **Squeezebox-Zonen**: 192.168.0.215 / .216 / .217 / .218
-- Steuerung über genericudp (die „Radio"-Taster)
+- Die „Radio"-Taster steuern nicht die Squeezebox, sondern die Tutondo-Zentrale (genericudp, `docs/tutondo.md`)
 
 ---
 

@@ -13,6 +13,7 @@ Persistente Daten unter `/srv/docker/<stack>`. Aufbau nach dem Muster von
 | Kritische Funde vor dem Start | `smarthomemigration/erkenntnisse_vor_start.md` |
 | Umbau der Stacks Dez 2026 (Deploy-Reihenfolge) | `docs/umbau-2026-12.md` |
 | Backup | `backup/README.md` |
+| Musik: Tutondo per UDP, Befehle und Test | `docs/tutondo.md` |
 | Browser-SSH einrichten | `docs/browser-ssh.md` |
 | Trockenlauf aufzeichnen, Bericht, Lesezugriff für Claude | `docs/trockenlauf.md` |
 

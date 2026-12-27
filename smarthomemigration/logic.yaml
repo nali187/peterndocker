@@ -1333,6 +1333,28 @@ audio_zonen:
   - { name: Squeezebox 217, ip: 192.168.0.217 }
   - { name: Squeezebox 218, ip: 192.168.0.218 }
 
+# Musik an den Wandtastern ("aktion: audio"). Bytes aus der NEXT-Konfiguration (Screenshot Paul, 2026-12-27), z = Zone.
+# Räume aus den Tastern abgeleitet. Prüfung: tools/tutondo_test.py, docs/tutondo.md
+tutondo:
+  ip: 192.168.0.210
+  udp_port: 53280
+  befehle:
+    "off": "04 z 00"
+    "on/off": "04 z 02"      # umschalten, in NEXT angelegt, an keinem Taster verwendet
+    "Volume +": "05 z 00"
+    "Volume -": "06 z 00"
+    "Source +": "0D z 00"
+  zonen:
+    1: Küche/Esszimmer
+    2: Bügelraum
+    3: Büro
+    4: Bad
+    5: Schlafzimmer
+    6: Partyraum
+    7: Werkstatt
+    8: Garage
+    9: Terrasse              # Taster TE 1 rechts und WZ 3T-U rechts
+
 tueroeffner:
   - Glocke
 
