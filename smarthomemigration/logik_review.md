@@ -213,7 +213,7 @@
 ### Küche [KÜ]
 | Taster | Event | Aktion | ✓ | Korrektur |
 |---|---|---|---|---|
-| Kü 1S links | kurz_1 | licht_szene_ein → KÜ Dimlight group |  |  |
+| Kü 1S links | kurz_1 | licht_szene_ein → KÜ Dimlight group |  | 2026-12-27: KÜ Spot Decke bleibt aus (von Kü 3I übertragen). |
 |  | kurz_2 | licht_aus → KÜ Dimlight group |  |  |
 | Kü 1S rechts | kurz_1 | audio → Zone 1 Source + |  |  |
 |  | kurz_2 | audio → Zone 1 off |  |  |
@@ -235,7 +235,7 @@
 |  | lang_1 | raffstore_lamelle_auf → KÜ Raff NW |  |  |
 |  | lang_2 | raffstore_lamelle_ab → KÜ Raff NW |  |  |
 |  | lang_stop | raffstore_stop → KÜ Raff NW |  |  |
-| Kü 3I links | kurz_1 | licht_szene_ein → KÜ Dimlight group |  |  |
+| Kü 3I links | kurz_1 | licht_szene_ein → KÜ Dimlight group |  | 2026-12-27: KÜ Spot Decke bleibt aus (beobachtet). |
 |  | kurz_2 | licht_aus → KÜ Dimlight group |  |  |
 | Kü 3I rechts | kurz_1 | audio → Zone 1 Source + |  |  |
 |  | kurz_2 | audio → Zone 1 off |  |  |
