@@ -126,7 +126,7 @@ Maschinenlesbar: `master_aktoren.csv`, `master_taster.csv`. Parameter bleiben in
 ### WP-SGReady
 | Funktion | Ausgabe | Modul | Kanal | Bus/Adresse | DMX-Device | Gesteuert von |
 |---|---|---|---|---|---|---|
-| Wärmepumpe Anheben | WAGO | K57 | 1 | FC01/05 0 |  | Regler:Wärmepumpe Anheben Schwellwertschalter |
+| Wärmepumpe Anheben | WAGO | K57 | 1 | FC01/05 16 |  | Regler:Wärmepumpe Anheben Schwellwertschalter |
 
 ### Tueroeffner
 | Funktion | Ausgabe | Modul | Kanal | Bus/Adresse | DMX-Device | Gesteuert von |

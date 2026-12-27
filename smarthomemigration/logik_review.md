@@ -601,5 +601,5 @@ Jede Stufe setzt erst ein, wenn die vorige gesättigt ist (Reihenfolge = Priorit
 | Smart-Grid-Kombi | „100% WW Dim" + „0W L3 Smart Grid" kombiniert — Zielwirkung im Export nicht bis zum Ende auflösbar. |  |  |
 | Türkontakt EZ (korrigiert) | Tür offen → Raffstore „EZ Raff SW Tür" fährt auf. Original über Windalarm-Zweckentfremdung gelöst — beim Nachbau direkt verdrahten, nicht über Windalarm. |  |  |
 | Außenlicht Tor/Eingang/Esszimmer | Bewegung UND Dämmerung (Lux 25/26) startet Zeitlicht-Sequenz. Reine „nur bei Dunkelheit"-Logik. |  |  |
-| Wärmepumpe „Anheben" | PV-Überschuss-Schwelle löst über Verzögerer einen realen Relaisausgang (Garage K57.1) aus — SG-Ready-Boost. Bisher nicht dokumentiert, unbedingt migrieren. |  |  |
+| Wärmepumpe „Anheben" | PV-Überschuss-Schwelle löst über Verzögerer einen realen Relaisausgang (Garage K57.1) aus — SG-Ready-Boost. Bisher nicht dokumentiert, unbedingt migrieren. | ✓ | 2026-12-27: K57.1 von Paul bestätigt. Modbus-Adresse 16 (nicht 0, das wäre K56.1). |
 | Garage 750-559 (4x AO) | Kein Verbraucher im Export gefunden. Vor Ort verifizieren, ob genutzt. |  |  |

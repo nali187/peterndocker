@@ -1225,6 +1225,7 @@ energie:
     beschreibung: "Realer Schaltausgang WP SG-Ready 'Anheben' - unbedingt migrieren"
     quelle: "Wärmepumpe Anheben Schwellwertschalter (LB=-2600, UB=-150000, HYST=20)"
     weg: "-> signaldelayer 'Wärmepumpe Anheben EIN/AUS Verzögerung' -> Wago Garage K57 Kanal 1 (Relais)"
+    modbus: { koppler: 192.168.0.230, fc: "FC01/05", adresse: 16 }  # korrigiert 2026-12-27 (K57.1 von Paul bestaetigt, vorher faelschlich 0 = K56.1)
   garage_ao_reserve:
     beschreibung: "750-559 (4x Analog-Ausgang), Garage Modul [9] - kein Verbraucher im Export gefunden"
     status: "vermutlich Reserve/ungenutzt - vor Ort verifizieren, ob real etwas angeschlossen ist"
