@@ -6,6 +6,12 @@ Vollständiger Tiefendurchgang der laufenden Konfiguration. Sortiert nach Auswir
 
 ## 1. Safe-State / Watchdog — kritisch, hängt mit deinem Ursprungsproblem zusammen
 
+> **Korrektur 2026-12-27, am Koppler ausgelesen (NEXTos lief):** Bei Wohnung und Garage ist der Koppler-Watchdog
+> **nicht aktiv** (0x1000 Zeit = 0, 0x1001 Maske = 65535, 0x1006 Status = 0). Die 500 ms unten stammen aus der
+> NEXT-Konfiguration und sind im Koppler nicht wirksam eingestellt. Folge: Fällt der Master aus, bleiben die Ausgänge
+> vermutlich im letzten Zustand stehen (nicht getestet). Ein laufender Raffstore-Ausgang würde nicht abgeschaltet.
+> Vor dem Schreibbetrieb entscheiden, ob der Watchdog aktiviert wird, und den Ausfall testen.
+
 Die Wago-DO-Module (K10, K11, K56, K57, K15) haben einen **Modul-Watchdog von 500 ms**: Schreibt der Modbus-Master länger als 500 ms keine Ausgänge, fallen die Outputs in den konfigurierten Fault-State. NEXT füttert ihn durch Schreiben alle 100 ms (`pollinterval=100`).
 
 **Konsequenz für Node-RED:** Dein neuer Stack *muss* mindestens alle 500 ms schreiben (besser 100 ms), sonst droppen Heizung, Licht, Raffstore selbsttätig. Ein hängender Flow oder ein zu langsamer Container löst genau das aus. Gleichzeitig ist dieser Watchdog deine **Sicherheitsnetz-Chance**: richtig konfiguriert bringt er bei Node-RED-Absturz die Ausgänge in einen definierten Zustand. Controller-Parameter: `apply_outs_on_reconnect=true`, `startmode=automatic`, `retrytostart=15000`.
@@ -86,7 +92,7 @@ Beim vollständigen Auflösen der Logik-Gatter kam eine bisher unsichtbare Autom
 
 ## Zusammenfassung der Handlungspunkte vor dem Start
 
-1. Schreibzyklus < 500 ms sicherstellen (Watchdog), Fault-State der Wago-Module klären.
+1. Koppler-Watchdog ist aus (siehe 1.): Aktivierung entscheiden, Verhalten bei Ausfall des Masters testen.
 2. WP-„Anheben"-Ausgang (K57.1) in die Migration aufnehmen.
 3. Türkontakt EZ direkt verdrahten (nicht über Windalarm-Umweg); Fensterstatus ist reine Anzeige.
 4. Sensor-Offsets (−1/−2/−2/+3) übernehmen.

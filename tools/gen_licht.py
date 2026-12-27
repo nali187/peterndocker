@@ -20,6 +20,9 @@ BROKER = "mqtt_broker_mosquitto"
 AUTOMATIK = {"[A] Tor Dimlight", "[A] Eingang Dimlight", "[A] Esszimmer Dimlight", "[A] Terrasse L.R. Dimlight",
              "WCö Dimlight", "WZ Licht Gang", "VR Dimlight"}
 
+# Am Trockenlauf beobachtet (2026-12-27): NEXTos laesst diese Lichter beim Einschalten der Gruppe aus.
+PRESET_OHNE = {"KÜ Dimlight group": ["KÜ Spot Decke"]}
+
 
 def io_topic(coupler, modul, art, kanal):
     return f"haus/io/{KOPPLER[coupler]['key']}/{modul.lower()}/{art}{kanal}"
@@ -156,6 +159,7 @@ def main():
             if l not in lichter:
                 sys.exit(f"Szene {n}: unbekanntes Licht {l!r}")
     daten = {"lichter": lichter, "gruppen": gruppen, "szenen": szenen, "relais": relais,
+             "preset_ohne": PRESET_OHNE,
              "relais_slug": {r: slug(" ".join(n)) for r, n in relais.items()},
              "automatik": [r for r, n in relais.items() if AUTOMATIK & set(n)],
              "taster": taster_tabelle(logic, lichter, gruppen, szenen)}

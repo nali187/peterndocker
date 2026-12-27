@@ -7,6 +7,7 @@ config:
 
   # Watchdog: Wago-DO-Module verlangen Schreibzyklus < 500ms, sonst Fault-State.
   # NEXT schreibt alle 100ms (pollinterval). Node-RED muss dieses Intervall einhalten.
+  # KORREKTUR 2026-12-27: Koppler-Watchdog ist auf beiden Wagos nicht aktiv (Zeit 0, Status 0).
   modbus_write_watchdog_ms: 500
   modbus_write_intervall_empfohlen_ms: 100
   # OFFEN (Hardware-Check, nicht aus Export lesbar): Fault-State-Verhalten der Wago-
@@ -479,7 +480,7 @@ taster:
   - name: Kü 1S links
     raum: "Küche [KÜ]"
     events:
-      kurz_1: { aktion: licht_szene_ein, ziel: KÜ Dimlight group }
+      kurz_1: { aktion: licht_szene_ein, ziel: KÜ Dimlight group }  # ohne KÜ Spot Decke (Trockenlauf 2026-12-27)
       kurz_2: { aktion: licht_aus, ziel: KÜ Dimlight group }
   - name: Kü 1S rechts
     raum: "Küche [KÜ]"
@@ -519,7 +520,7 @@ taster:
   - name: Kü 3I links
     raum: "Küche [KÜ]"
     events:
-      kurz_1: { aktion: licht_szene_ein, ziel: KÜ Dimlight group }
+      kurz_1: { aktion: licht_szene_ein, ziel: KÜ Dimlight group }  # ohne KÜ Spot Decke (Trockenlauf 2026-12-27)
       kurz_2: { aktion: licht_aus, ziel: KÜ Dimlight group }
   - name: Kü 3I rechts
     raum: "Küche [KÜ]"

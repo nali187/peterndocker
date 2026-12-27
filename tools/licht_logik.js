@@ -37,7 +37,7 @@ function szene(n) { for (const [l, w] of D.szenen[n]) { zeitStopp(l); setze(l, w
 
 const A = {
     ein: z => { zeitStopp(z); for (const l of lichter(z)) { zeitStopp(l); setze(l, 100); } },
-    preset: z => { for (const l of lichter(z)) setze(l, D.lichter[l].preset); },
+    preset: z => { for (const l of lichter(z)) if (!(D.preset_ohne[z] || []).includes(l)) setze(l, D.lichter[l].preset); },
     aus,
     szene,
     szene_aus: n => { for (const [l] of D.szenen[n]) setze(l, 0); },

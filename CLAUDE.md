@@ -31,8 +31,9 @@ Wago 750-352 (Modbus TCP) .201 Wohnung / .230 Garage   DIN-ODE Art-Net .205   US
 
 ## Sicherheitsregeln (Hausregelung!)
 
-- **Node-RED nie stoppen, ohne es anzukündigen**: Die Wago-Klemmen haben einen Watchdog
-  (< 500 ms Schreibzyklus). Das Backup stoppt Node-RED und HA deshalb nie.
+- **Node-RED nie stoppen, ohne es anzukündigen**: Der Koppler-Watchdog ist auf beiden Wagos
+  aus (ausgelesen 2026-12-27), Ausgänge bleiben bei einem Ausfall vermutlich stehen, auch fahrende
+  Raffstores. Vor dem Schreibbetrieb klären (`erkenntnisse_vor_start.md`). Das Backup stoppt Node-RED und HA deshalb nie.
 - **Nie zwei schreibende Modbus-Master** auf denselben Wago (Parallelbetrieb mit NEXTos nur lesend).
 - Raffstore Auf/Ab und Tor nie gleichzeitig. Verriegelung in Node-RED, nicht nur in der UI.
 - Was hier nicht getestet werden kann (alles mit Docker/Hardware), als **ungetestet** kennzeichnen
