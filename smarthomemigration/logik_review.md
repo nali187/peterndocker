@@ -601,6 +601,7 @@ Jede Stufe setzt erst ein, wenn die vorige gesättigt ist (Reihenfolge = Priorit
 | Smart-Grid-Kombi | „100% WW Dim" + „0W L3 Smart Grid" kombiniert — Zielwirkung im Export nicht bis zum Ende auflösbar. |  |  |
 | Türkontakt EZ (korrigiert) | Tür offen → Raffstore „EZ Raff SW Tür" fährt auf. Original über Windalarm-Zweckentfremdung gelöst — beim Nachbau direkt verdrahten, nicht über Windalarm. |  |  |
 | Bewegungsmelder | K8.3 (GA Decke), K8.4 (WZ Decke), K53.3 (VR Decke), K53.4 ([A] Süd), K53.5 ([A] Esszimmer), K53.6 ([A] Eingang), K54.16 ([A] Tor) sind Bewegungsmelder, keine Kontakte. | ✓ | 2026-12-27 von Paul bestätigt. |
+| Innenlicht-Automatik | VR Dimlight: Bewegung K53.3, aus nach 60 s. WZ Licht Gang: Bewegung K8.4, aus nach 120 s. WCö Dimlight: an solange K14.2 ON, aus 20 s nach OFF. |  | 2026-12-27: aus der Aufzeichnung gemessen (VR 6 von 6, WZ 10 von 11, WCö nur 1 Messung). Im Trockenlauf abgebildet. Nur tagsüber gemessen. |
 | Außenlicht Tor/Eingang/Esszimmer | Bewegung UND Dämmerung (Lux 25/26) startet Zeitlicht-Sequenz. Reine „nur bei Dunkelheit"-Logik. |  |  |
 | Wärmepumpe „Anheben" | PV-Überschuss-Schwelle löst über Verzögerer einen realen Relaisausgang (Garage K57.1) aus — SG-Ready-Boost. Bisher nicht dokumentiert, unbedingt migrieren. | ✓ | 2026-12-27: K57.1 von Paul bestätigt. Modbus-Adresse 16 (nicht 0, das wäre K56.1). |
 | Garage 750-559 (4x AO) | Kein Verbraucher im Export gefunden. Vor Ort verifizieren, ob genutzt. |  |  |
