@@ -1,0 +1,26 @@
+# TimescaleDB-Datenquelle nur fuer Claude (Rolle claude_ro, nur lesend), in der EIGENEN
+# Grafana-Organisation "Claude" (orgId 2). Grafana OSS kennt keine Rechte pro Datenquelle.
+# Liegt in spaeter/, weil Grafana ohne diese Organisation nicht startet (org.notFound).
+# Erst nach dem Anlegen nach provisioning/datasources/ verschieben: docs/trockenlauf.md
+apiVersion: 1
+
+datasources:
+  - name: TimescaleDB (Claude)
+    uid: timescaledb-claude
+    orgId: 2
+    type: postgres
+    access: proxy
+    url: timescaledb:5432
+    user: claude_ro
+    editable: false
+    isDefault: true
+    secureJsonData:
+      password: $CLAUDE_DB_PASSWORD
+    jsonData:
+      database: home
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: true
+      maxOpenConns: 2
+      maxIdleConns: 1
+      connMaxLifetime: 14400
