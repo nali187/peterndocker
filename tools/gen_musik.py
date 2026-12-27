@@ -122,7 +122,7 @@ def flow(tut, daten):
         {"id": ident("udpin"), "type": "udp in", "z": tab, "name": "Antworten der Zentrale", "iface": "",
          "port": str(tut["udp_port"]), "ipv": "udp4", "multicast": "false", "group": "", "datatype": "buffer",
          "x": 170, "y": 100, "wires": [[fn]]},
-        inject("takt", "alle 0,4 s eine Zone", 160, fn, props=[{"p": "topic", "vt": "str"}], topic="takt", repeat="0.4",
+        inject("takt", "alle 0,2 s eine Zone", 160, fn, props=[{"p": "topic", "vt": "str"}], topic="takt", repeat="0.2",
                onceDelay="2"),
         mqtt_in("aktion", "Befehle", "haus/aktion/musik", 220, fn, False),
         mqtt_in("di", "Taster gedrückt", "haus/io/+/+/+", 280, fn, True),
@@ -134,6 +134,7 @@ def flow(tut, daten):
         {"id": out, "type": "mqtt out", "z": tab, "name": "MQTT haus/musik", "topic": "", "qos": "", "retain": "",
          "respTopic": "", "contentType": "", "userProps": "", "correl": "", "expiry": "", "broker": BROKER,
          "x": 720, "y": 260, "wires": []},
+        mqtt_in("letzt", "Gemerkter Zustand", "haus/musik/letzt/+", 540, fn, False),
         inject("inj", "Discovery beim Start", 420, disc, onceDelay="5"),
         mqtt_in("ha", "HA neu gestartet", "homeassistant/status", 480, disc, True),
         funktion("disc", "HA-Discovery Musik", DISCOVERY.replace("__ZONEN__", json.dumps(zonen, ensure_ascii=False))

@@ -20,7 +20,7 @@ Zentrale 192.168.0.210, UDP 53280, jeder Befehl sind 3 Byte: `[Befehl, Zone, Wer
 [Pisellino84/UdpNative](https://github.com/Pisellino84/UdpNative) (keine Herstellerunterlage).
 
 **Am Pi getestet (2026-12-27):** Zustand und Namen aller 9 Zonen lesbar; nächste Quelle, lauter, leiser und aus an Zone 2.
-**An der Anlage ungetestet:** ein, umschalten, Lautstärke setzen, Quelle setzen, stumm/laut.
+Bedienung aus HA von Paul bestätigt (2026-12-27). **Nicht einzeln geprüft:** umschalten, stumm/laut.
 
 - Die Zentrale antwortet nur an Port 53280, egal von welchem Port die Frage kam. Der Node-RED-Container muss ihn
   deshalb veröffentlichen. Vermutung: Sie antwortet von einem anderen Absenderport, dann hilft Dockers NAT allein nicht.
@@ -48,6 +48,8 @@ Seit der Node-RED-Container Port 53280 belegt, meldet das Skript „keine Antwor
 Halten der Taste (Wunsch Paul, 2026-12-27): In NEXTos gibt es pro langem Druck einen Schritt. Der Flow wiederholt
 den Schritt alle 0,4 s bis zum Loslassen, höchstens 5 s lang.
 
+Beim Einschalten stellt der Flow Lautstärke und Quelle vom letzten Mal wieder her (Wunsch Paul, 2026-12-27).
+
 ## Offen
 
-- Namen der Quellen 0–7. Danach `quellen: [...]` (8 Einträge) unter `tutondo` in `logic.yaml` ergänzen und Flow neu erzeugen.
+- Quellen werden ein eigenes Projekt (Paul, 2026-12-27), bis dahin bleiben „Quelle 0–7“. Danach `quellen: [...]` (8 Einträge) unter `tutondo` in `logic.yaml` ergänzen und Flow neu erzeugen.

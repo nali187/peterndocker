@@ -2,10 +2,12 @@
 // Eingang: haus/aktion/musik  {"zone":2,"befehl":"lauter"} bzw. mit "wert" bei lautstaerke/quelle
 //          haus/io/...        Wandtaster (senden nur, wenn global.musik.taster_aktiv = true)
 //          UDP-Antworten (Buffer), msg.topic 'takt' (fragt reihum eine Zone ab)
+//          haus/musik/letzt/zone<n> (retained): gemerkte Lautstaerke und Quelle nach einem Neustart
 // Ausgang 1: UDP, Ausgang 2: MQTT haus/musik/zone<n>, haus/musik/status, haus/trocken/musik/entscheidung
 const D = __DATEN__;
 const cfg = Object.assign({taster_aktiv: false, rampe_ms: 400, rampe_max_ms: 5000}, global.get('musik'));
 const S = context.get('s') || {i: 0, zuletzt: 0, status: null, zonen: {}, di: {}, rampe: {}, warte: [], sendet: null, nach: {}};
+for (const k of ['letzt', 'an', 'frei', 'ruhe']) S[k] = S[k] || {};
 context.set('s', S);
 
 const FEST = {aus: [4, 0], ein: [4, 1], umschalten: [4, 2], lauter: [5, 0], leiser: [6, 0], quelle_weiter: [13, 0],
@@ -31,6 +33,49 @@ function udp(bytes) {
     S.warte.push(bytes);
     if (!S.sendet) abschicken();
 }
+// --- Letzter Zustand je Zone: beim Einschalten Lautstärke und Quelle wiederherstellen, egal wer eingeschaltet hat ---
+// S.letzt = gemerkt, S.an = Einschaltbefehl gesehen, S.frei = danach schon verstellt (dann nicht überschreiben),
+// S.ruhe = bis dahin nichts merken, weil die Wiederherstellung noch läuft.
+function merke(zone, neu) {
+    const l = Object.assign({}, S.letzt[zone], neu);
+    if (JSON.stringify(l) === JSON.stringify(S.letzt[zone])) return;
+    S.letzt[zone] = l;
+    mqtt('haus/musik/letzt/zone' + zone, JSON.stringify(l), true);
+}
+function vormerken(zone, name, wert) {      // auch für Taster, die NEXTos bedient
+    const war = S.zonen[zone] && JSON.parse(S.zonen[zone]);
+    if (!war || war.ein && name !== 'aus') return;
+    if (name === 'lautstaerke') return merke(zone, {lautstaerke: wert});
+    if (name === 'quelle') return merke(zone, {quelle: wert});
+    const kurz_an = Date.now() - (S.an[zone] || 0) < 5000;
+    if (!kurz_an) S.frei[zone] = {};
+    if (name === 'aus') { delete S.an[zone]; return; }
+    if (name === 'lauter' || name === 'leiser') S.frei[zone].lautstaerke = true;
+    if (name === 'quelle_weiter' && kurz_an) S.frei[zone].quelle = true;
+    if (!kurz_an && ['ein', 'umschalten', 'quelle_weiter'].includes(name)) S.an[zone] = Date.now();
+}
+function zustand(zone, z) {
+    const vorher = S.zonen[zone] && JSON.parse(S.zonen[zone]);
+    if (!z.ein) return;
+    if (vorher && !vorher.ein) {            // gerade eingeschaltet
+        const l = S.letzt[zone] || {}, frei = Date.now() - (S.an[zone] || 0) < 5000 ? S.frei[zone] || {} : {};
+        const weg = [];
+        if (l.quelle !== undefined && l.quelle !== z.quelle && !frei.quelle) weg.push([19, zone, l.quelle]);
+        if (l.lautstaerke !== undefined && l.lautstaerke !== z.lautstaerke && !frei.lautstaerke) weg.push([15, zone, l.lautstaerke]);
+        delete S.an[zone]; delete S.frei[zone];
+        if (weg.length) {
+            weg.forEach(udp);
+            S.ruhe[zone] = Date.now() + 1500;
+            nachlesen(zone);
+            return;
+        }
+    }
+    if (Date.now() > (S.ruhe[zone] || 0)) merke(zone, {lautstaerke: z.lautstaerke, quelle: z.quelle});
+}
+function nachlesen(zone) {
+    clearTimeout(S.nach[zone]);
+    S.nach[zone] = setTimeout(() => udp([50, zone, 0]), 300);
+}
 function befehl(zone, name, wert) {
     let b = Object.hasOwn(FEST, name) ? FEST[name] : null;
     if (Object.hasOwn(MIT_WERT, name)) {
@@ -38,9 +83,9 @@ function befehl(zone, name, wert) {
         if (Number.isInteger(wert) && wert >= 0 && wert <= max) b = [code, wert];
     }
     if (!b || !D.zonen.includes(zone)) { node.warn('Ungültiger Musikbefehl: ' + JSON.stringify({zone, befehl: name, wert})); return; }
+    vormerken(zone, name, wert);
     udp([b[0], zone, b[1]]);
-    clearTimeout(S.nach[zone]);
-    S.nach[zone] = setTimeout(() => udp([50, zone, 0]), 300);   // Ergebnis gleich nachlesen
+    nachlesen(zone);                                            // Ergebnis gleich nachlesen
 }
 function rampeStopp(t) { clearInterval(S.rampe[t]); delete S.rampe[t]; }
 function taster(t, art) {
@@ -51,7 +96,7 @@ function taster(t, art) {
     const los = () => { for (const [zone, name] of akt) befehl(zone, name); };
     mqtt('haus/trocken/musik/entscheidung', JSON.stringify({zeit: new Date().toISOString(), ausloeser: e.name + ' ' + art,
         aktion: akt.map(([z, n]) => 'Zone ' + z + ' ' + n).join(', '), gesendet: cfg.taster_aktiv}), true);
-    if (!cfg.taster_aktiv) return;
+    if (!cfg.taster_aktiv) { for (const [zone, name] of akt) vormerken(zone, name); return; }
     los();
     if (art !== 'lang') return;
     rampeStopp(t);                                              // Halten: lauter/leiser läuft weiter
@@ -66,7 +111,8 @@ if (Buffer.isBuffer(msg.payload)) {
     if (msg.ip !== D.ip || b[0] !== 50 || b.length < 7 || !D.zonen.includes(b[1])) return null;
     S.zuletzt = Date.now();
     status('online');
-    const z = JSON.stringify({ein: !!(b[4] & 2), stumm: !!(b[4] & 4), lautstaerke: b[5], quelle: b[6] & 15});
+    const neu = {ein: !!(b[4] & 2), stumm: !!(b[4] & 4), lautstaerke: b[5], quelle: b[6] & 15}, z = JSON.stringify(neu);
+    zustand(b[1], neu);
     if (S.zonen[b[1]] !== z) { S.zonen[b[1]] = z; mqtt('haus/musik/zone' + b[1], z, true); }
     return null;
 }
@@ -74,6 +120,13 @@ const t = String(msg.topic);
 if (t === 'takt') {
     if (Date.now() - S.zuletzt > 10000) status('offline');
     if (S.warte.length < 5) udp([50, D.zonen[S.i++ % D.zonen.length], 0]);
+} else if (t.startsWith('haus/musik/letzt/zone')) {
+    const zone = Number(t.slice(21));
+    if (!msg.retain || S.letzt[zone]) return null;              // nur beim Start laden, nie über Neueres
+    let l;
+    try { l = JSON.parse(msg.payload); } catch (e) { return null; }
+    const passt = (w, max) => Number.isInteger(w) && w >= 0 && w <= max;
+    if (l && passt(l.lautstaerke, 80) && passt(l.quelle, 7)) S.letzt[zone] = {lautstaerke: l.lautstaerke, quelle: l.quelle};
 } else if (t === 'haus/aktion/musik') {
     if (msg.retain) return null;                                // alte, gespeicherte Befehle nie ausführen
     let a;
