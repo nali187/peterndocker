@@ -15,6 +15,9 @@ services:
         max-size: "10m"
         max-file: "3"
     user: "1000:1000"
+    # Adapter gehört root:dialout (0660). Durch das explizite "user" fehlt die Gruppe sonst.
+    group_add:
+      - dialout
     ports:
       - "1880:1880"
     devices:
