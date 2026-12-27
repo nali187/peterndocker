@@ -22,6 +22,8 @@ Ereignisse gibt es nur für Taster. Kontakte (Fenster, Tür) liefern nur den Zus
 Fensterkontakte (K53.7–K54.8 außer Tür K54.2): In MQTT gilt ON = geschlossen, OFF = offen (Rohwert). HA zeigt sie als
 „Offen“/„Geschlossen“ (Discovery dreht die Werte). Getestet ist K54.8, die übrigen sind angenommen.
 Tür-/Torkontakte bleiben An/Aus, bis ihre Polarität geprüft ist.
+Garagentor und -tür (K54.9–12) sind noch nicht verkabelt (Stand 2026-12-27).
+Bewegungsmelder: K8.3, K8.4, K53.3–6, K54.16 (ON = Bewegung).
 Schwellen (lang ab 300 ms, halten ab 500 ms, alle 250 ms) stehen im Inject
 „Taster-Einstellungen“ und sind dort änderbar.
 
@@ -47,3 +49,40 @@ Schwellen (lang ab 300 ms, halten ab 500 ms, alle 250 ms) stehen im Inject
 6. HA: Einstellungen → Geräte → MQTT → „Wago Wohnung“/„Wago Garage“ mit Entities.
 7. Watchdog: Knopf „Watchdog-Konfig lesen“ je Koppler, Wert aus der Debug-Seitenleiste
    an Claude melden (siehe offene Frage im PR).
+
+### Update eines schon importierten Lese-Spiegels
+
+`lesespiegel_update.json` enthält keine Config-Nodes, das Broker-Passwort bleibt erhalten.
+
+1. Tab „Lese-Spiegel“ öffnen → Menü → Flows → Löschen. Die Konfigurations-Nodes **nicht** löschen.
+   Noch nicht deployen.
+2. Import → `lesespiegel_update.json`, dann Deploy.
+3. HA: Einstellungen → Geräte & Dienste → MQTT → Neu laden. Sonst zeigt HA nach geänderter Zuordnung
+   den alten Zustand.
+
+## licht_trocken.json – Lichtlogik im Trockenlauf (Phase 2)
+
+Generiert mit `python3 tools/gen_licht.py` aus `logic.yaml`, `master_*.csv`, `parameters_referenz.md`
+und `tools/licht_logik.js`. **Enthält keine Modbus- und keine DMX-Nodes, kann also nichts schalten.**
+Voraussetzung: Lese-Spiegel läuft (gleicher Broker-Config-Node). Import, Deploy, fertig.
+
+| Topic | Inhalt |
+|---|---|
+| `haus/trocken/licht/soll/<licht>` | berechnete Helligkeit 0–100 (retain) |
+| `haus/trocken/licht/entscheidung` | letzter Auslöser und Aktion |
+| `haus/trocken/licht/vergleich/<licht>` | Soll gegen echtes Relais, 4 s nach der letzten Änderung |
+| `haus/trocken/licht/abweichung` | letzte Abweichung |
+| `haus/trocken/licht/zaehler` | Übereinstimmungen und Abweichungen seit dem letzten Deploy |
+
+In HA: Gerät „Licht-Trockenlauf“ mit vier Sensoren. Nach einer Abweichung übernimmt die Logik den echten
+Zustand, damit sich ein Fehler nicht fortpflanzt.
+
+**Grenzen:** Reine DMX-Lichter lassen sich nicht zurücklesen, dort fehlt der Vergleich. Bewegung/Lux ist noch
+nicht abgebildet, weil die Wetterstation noch nicht angebunden ist. Abweichungen an [A] Tor, [A] Eingang,
+[A] Esszimmer, [A] Terrasse L.R., WCö, WZ Gang und VR werden angezeigt, aber nicht gezählt. Schaltet jemand direkt
+in NEXT, erscheint das als Abweichung.
+
+**Annahmen** (der Export nennt nur Ziele, nicht Start/Stopp):
+- Taste 1 = ein bzw. nächste Szene, Taste 2 = aus und Szenenfolge zurücksetzen.
+- `licht_ein` = 100 %, `licht_szene_ein` = Einschalt-Helligkeit aus `parameters_referenz.md`.
+- K1/K2 Kurzdruck: Stufen 90 → 50 → 20 %. Dimmen: 0–100 % in 4 s, Untergrenze 5 %.

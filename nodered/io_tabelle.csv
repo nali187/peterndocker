@@ -113,8 +113,8 @@ wohnung,192.168.0.201,K7,di,15,110,taster,TE 1 links 1,te_taster_1_links_1,haus/
 wohnung,192.168.0.201,K7,di,16,111,taster,TE 1 links 2,te_taster_1_links_2,haus/io/wohnung/k7/di16,0.0
 wohnung,192.168.0.201,K8,di,1,112,taster,TE 1 rechts 1,te_taster_1_rechts_1,haus/io/wohnung/k8/di1,0.0
 wohnung,192.168.0.201,K8,di,2,113,taster,TE 1 rechts 2,te_taster_1_rechts_2,haus/io/wohnung/k8/di2,0.0
-wohnung,192.168.0.201,K8,di,3,114,kontakt,GA De Kontakt (K8.3),ga_kontakt_decke_k8_3,haus/io/wohnung/k8/di3,0.0
-wohnung,192.168.0.201,K8,di,4,115,kontakt,WZ De Kontakt (K8.4),wz_kontakt_decke_k8_4,haus/io/wohnung/k8/di4,0.0
+wohnung,192.168.0.201,K8,di,3,114,bewegung,GA Bewegung Decke (K8.3),ga_bewegung_decke_k8_3,haus/io/wohnung/k8/di3,0.0
+wohnung,192.168.0.201,K8,di,4,115,bewegung,WZ Bewegung Decke (K8.4),wz_bewegung_decke_k8_4,haus/io/wohnung/k8/di4,0.0
 wohnung,192.168.0.201,K8,di,5,116,taster,WZ 4C rechts 1,wz_taster_4c_rechts_1,haus/io/wohnung/k8/di5,0.0
 wohnung,192.168.0.201,K8,di,6,117,taster,WZ 4C rechts 2,wz_taster_4c_rechts_2,haus/io/wohnung/k8/di6,0.0
 wohnung,192.168.0.201,K8,di,7,118,taster,EZ 1R-O links 1,ez_taster_1r_o_links_1,haus/io/wohnung/k8/di7,0.0
@@ -247,10 +247,10 @@ garage,192.168.0.230,K52,di,15,46,taster,TE 1 links 1,te_taster_1_links_1_2,haus
 garage,192.168.0.230,K52,di,16,47,taster,TE 1 links 2,te_taster_1_links_2_2,haus/io/garage/k52/di16,0.0
 garage,192.168.0.230,K53,di,1,48,taster,VR TÜ links 1,vr_taster_tue_links_1,haus/io/garage/k53/di1,0.0
 garage,192.168.0.230,K53,di,2,49,taster,VR TÜ links 2,vr_taster_tue_links_2,haus/io/garage/k53/di2,0.0
-garage,192.168.0.230,K53,di,3,50,kontakt,VR De Kontakt (K53.3),vr_kontakt_decke_k53_3,haus/io/garage/k53/di3,0.0
-garage,192.168.0.230,K53,di,4,51,kontakt,Aus Sü Kontakt (K53.4),aus_kontakt_sue_k53_4,haus/io/garage/k53/di4,0.0
-garage,192.168.0.230,K53,di,5,52,kontakt,Aus EZ Kontakt (K53.5),aus_kontakt_ez_k53_5,haus/io/garage/k53/di5,0.0
-garage,192.168.0.230,K53,di,6,53,kontakt,Aus Tür Kontakt (K53.6),aus_kontakt_tuer_k53_6,haus/io/garage/k53/di6,0.0
+garage,192.168.0.230,K53,di,3,50,bewegung,VR Bewegung Decke (K53.3),vr_bewegung_decke_k53_3,haus/io/garage/k53/di3,0.0
+garage,192.168.0.230,K53,di,4,51,bewegung,[A] Süd Bewegung (K53.4),a_sued_bewegung_k53_4,haus/io/garage/k53/di4,0.0
+garage,192.168.0.230,K53,di,5,52,bewegung,[A] Esszimmer Bewegung (K53.5),a_esszimmer_bewegung_k53_5,haus/io/garage/k53/di5,0.0
+garage,192.168.0.230,K53,di,6,53,bewegung,[A] Eingang Bewegung (K53.6),a_eingang_bewegung_k53_6,haus/io/garage/k53/di6,0.0
 garage,192.168.0.230,K53,di,7,54,kontakt,WE Fen Kontakt (K53.7),we_kontakt_fenster_k53_7,haus/io/garage/k53/di7,0.0
 garage,192.168.0.230,K53,di,8,55,kontakt,TE Fen Kontakt (K53.8),te_kontakt_fenster_k53_8,haus/io/garage/k53/di8,0.0
 garage,192.168.0.230,K53,di,9,56,kontakt,BA Fen Kontakt (K53.9),ba_kontakt_fenster_k53_9,haus/io/garage/k53/di9,0.0
@@ -276,7 +276,7 @@ garage,192.168.0.230,K54,di,12,75,kontakt,GA Tür Kontakt (K54.12),ga_kontakt_tu
 garage,192.168.0.230,K54,di,13,76,eingang,Haus (K54.13),haus_eingang_k54_13,haus/io/garage/k54/di13,0.0
 garage,192.168.0.230,K54,di,14,77,eingang,Haus (K54.14),haus_eingang_k54_14,haus/io/garage/k54/di14,0.0
 garage,192.168.0.230,K54,di,15,78,eingang,Haus (K54.15),haus_eingang_k54_15,haus/io/garage/k54/di15,0.0
-garage,192.168.0.230,K54,di,16,79,kontakt,Aus Tor Kontakt (K54.16),aus_kontakt_tor_k54_16,haus/io/garage/k54/di16,0.0
+garage,192.168.0.230,K54,di,16,79,bewegung,[A] Tor Bewegung (K54.16),a_tor_bewegung_k54_16,haus/io/garage/k54/di16,0.0
 garage,192.168.0.230,K55,di,1,80,frei,Wago Garage K55 DI1 (frei),io_garage_k55_di1,haus/io/garage/k55/di1,0.0
 garage,192.168.0.230,K55,di,2,81,frei,Wago Garage K55 DI2 (frei),io_garage_k55_di2,haus/io/garage/k55/di2,0.0
 garage,192.168.0.230,K55,di,3,82,frei,Wago Garage K55 DI3 (frei),io_garage_k55_di3,haus/io/garage/k55/di3,0.0

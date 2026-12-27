@@ -1302,6 +1302,15 @@ umwelt_automatik:
       - { name: "100% WW Dim L1 L2 L3", lowerbound: 110, upperbound: 89, hysterese: 1 }
       - { name: "0W L3 Smart Grid", lowerbound: 0, upperbound: 0 }
 
+  bewegungsmelder:   # von Paul bestaetigt 2026-12-27, Impuls ca. 1 s, ON = Bewegung
+    - { name: GA Bewegung Decke, eingang: K8.3, verteiler: Wohnung }
+    - { name: WZ Bewegung Decke, eingang: K8.4, verteiler: Wohnung }
+    - { name: VR Bewegung Decke, eingang: K53.3, verteiler: Garage }
+    - { name: "[A] Süd Bewegung", eingang: K53.4, verteiler: Garage }
+    - { name: "[A] Esszimmer Bewegung", eingang: K53.5, verteiler: Garage }
+    - { name: "[A] Eingang Bewegung", eingang: K53.6, verteiler: Garage }
+    - { name: "[A] Tor Bewegung", eingang: K54.16, verteiler: Garage }
+
   aussenlicht_bewegung:
     beschreibung: "Aussenlicht schaltet nur bei Bewegung UND Daemmerung (Lux-Schwelle 25/26)"
     schwellwerte_lux: { lowerbound: 25, upperbound: 26 }
