@@ -173,7 +173,7 @@ Mit dem Port läuft er am Pi, Bedienung aus HA von Paul bestätigt (2026-12-27).
 **Letzter Zustand:** Schaltet eine Zone ein, egal ob über HA oder Wandtaster, setzt der Flow Lautstärke und Quelle auf den
 letzten Stand. Beim Wandtaster kann das bis zu 2 s dauern. Wer direkt nach dem Einschalten verstellt, wird nicht
 überschrieben. Lokal getestet mit einer Zentrale, die beim Ein- oder Ausschalten auf Startwerte zurückfällt,
-am Pi **ungetestet**.
+am Pi von Paul bestätigt (2026-12-27).
 
 ### Einrichten
 
