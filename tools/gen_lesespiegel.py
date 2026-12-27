@@ -5,7 +5,8 @@ Quelle:  smarthomemigration/io_mapping.csv   (Klemmenreihenfolge -> Modbus-Adres
          smarthomemigration/master_taster.csv (Tasternamen je DI-Paar)
          smarthomemigration/master_aktoren.csv (Funktionsnamen je Ausgang/Sensor)
          smarthomemigration/logic.yaml        (Sensor-Offsets)
-Ziel:    nodered/flows/lesespiegel.json  (Import in Node-RED)
+Ziel:    nodered/flows/lesespiegel.json  (Erst-Import in Node-RED)
+         nodered/flows/lesespiegel_update.json (Update, ohne Config-Nodes)
          nodered/io_tabelle.csv          (Adress-/Namenstabelle zum Pruefen vor Ort)
 
 Aufruf:  python3 tools/gen_lesespiegel.py   (aus dem Repo-Wurzelordner)
@@ -17,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SSOT = ROOT / "smarthomemigration"
 OUT_FLOW = ROOT / "nodered/flows/lesespiegel.json"
+OUT_UPDATE = ROOT / "nodered/flows/lesespiegel_update.json"
 OUT_TAB = ROOT / "nodered/io_tabelle.csv"
 
 KOPPLER = {
@@ -32,6 +34,12 @@ DO_READBACK_OFFSET = 0x200
 # PT1000-Klemmen liefern 0,1 degC je Digit (signed 16 bit)
 AI_SCALE = 0.1
 
+# Bewegungsmelder (Paul bestaetigt 2026-12-27; K53.5/K53.6/K54.16 auch in logic.yaml aussenlicht_bewegung)
+BEWEGUNG = {
+    ("K8", 3): "GA Bewegung Decke", ("K8", 4): "WZ Bewegung Decke", ("K53", 3): "VR Bewegung Decke",
+    ("K53", 4): "[A] Süd Bewegung", ("K53", 5): "[A] Esszimmer Bewegung",
+    ("K53", 6): "[A] Eingang Bewegung", ("K54", 16): "[A] Tor Bewegung",
+}
 KONTAKT_WOERTER = {"Fen": "fenster", "Tür": "tuer", "Tü": "tuer", "Tor": "tor", "De": "decke"}
 
 
@@ -113,6 +121,10 @@ def build_table():
                 rs = slug(tn.split()[0])
                 oid = f"{rs}_taster_{slug(' '.join(tn.split()[1:]))}_{idx}"
                 rolle = "taster"
+            elif (mod, k) in BEWEGUNG:
+                name = f"{BEWEGUNG[(mod, k)]} (K{mod[1:]}.{k})"
+                oid = f"{slug(BEWEGUNG[(mod, k)])}_{slug(mod)}_{k}"
+                rolle = "bewegung"
             elif r["Taster"] in KONTAKT_WOERTER or (r["Taster"] and raum in ("Aus", "Haus")):
                 wort = KONTAKT_WOERTER.get(r["Taster"], slug(r["Taster"]) or "kontakt")
                 name = f"{raum} {r['Taster']} Kontakt (K{mod[1:]}.{k})"
@@ -248,7 +260,9 @@ def flow(rows, count):
             y += 60
         # Einmal-Abfrage der Watchdog-Konfiguration (FC3, nur lesen): 0x1000 Zeit, 0x1001/0x1002 FC-Maske
         wi, wg, wd = nid("wdinj", key), nid("wdget", key), nid("wddbg", key)
-        nodes.append({"id": wi, "type": "inject", "z": tab, "name": f"{key}: Watchdog-Konfig lesen", "props": [],
+        nodes.append({"id": wi, "type": "inject", "z": tab, "name": f"{key}: Watchdog-Konfig lesen",
+                      # Ohne msg.payload verwirft modbus-getter die Nachricht stillschweigend.
+                      "props": [{"p": "payload"}], "payload": "", "payloadType": "date",
                       "repeat": "", "once": False, "topic": "", "x": 190, "y": y, "wires": [[wg]]})
         nodes.append({"id": wg, "type": "modbus-getter", "z": tab, "name": "0x1000..0x1002",
                       "showStatusActivities": False, "showErrors": True, "showWarnings": True, "logIOActivities": False,
@@ -370,6 +384,7 @@ for (const r of T) {
             // Fensterkontakt: Eingang ON = geschlossen (K54.8 getestet 2026-12-27). HA-Klasse window: on = offen.
             Object.assign(base, / Fen Kontakt /.test(r.name)
                 ? {device_class: 'window', payload_on: 'OFF', payload_off: 'ON'}
+                : r.rolle === 'bewegung' ? {device_class: 'motion', payload_on: 'ON', payload_off: 'OFF'}
                 : {payload_on: 'ON', payload_off: 'OFF'}))});
         if (r.rolle === 'taster') {
             out.push({topic: 'homeassistant/event/' + uid + '/config', retain: true, payload: JSON.stringify({
@@ -392,7 +407,11 @@ context.set('timers', {});
 def main():
     rows, count, warn = build_table()
     OUT_FLOW.parent.mkdir(parents=True, exist_ok=True)
-    OUT_FLOW.write_text(json.dumps(flow(rows, count), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    nodes = flow(rows, count)
+    OUT_FLOW.write_text(json.dumps(nodes, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # Update ohne Config-Nodes: Broker-Passwort und Modbus-Clients in Node-RED bleiben erhalten.
+    upd = [n for n in nodes if n["type"] not in ("mqtt-broker", "modbus-client")]
+    OUT_UPDATE.write_text(json.dumps(upd, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     with open(OUT_TAB, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
