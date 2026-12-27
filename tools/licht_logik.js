@@ -10,6 +10,7 @@ const P = {
 };
 const B = 'haus/trocken/licht/';
 const S = context.get('s') || {soll: {}, ist: {}, seq: {}, zeit: {}, pruef: {}, dimm: {}, ok: 0, abw: 0};
+S.di = S.di || {};   // Kontext ueberlebt ein Deploy, aeltere Staende kennen di nicht
 context.set('s', S);
 
 const sende = (topic, payload, retain) => node.send({topic: B + topic, retain,
@@ -104,8 +105,12 @@ if (topic.endsWith('/event')) {
     S.ist[topic] = neu;
     if (erst) uebernehme(topic); else pruefeSpaeter(topic);
     return null;
-} else if (String(msg.payload) === 'ON' && !msg.retain) {
-    ev = 'druck';
+} else if (D.taster[topic]) {
+    // Nur echte Flanke AUS -> EIN. Nicht msg.retain pruefen: bei MQTT 5 ist das auch bei Live-Werten gesetzt.
+    // Der erste Wert nach dem Start ist nur der Ausgangszustand.
+    const ein = String(msg.payload) === 'ON', vorher = S.di[topic];
+    S.di[topic] = ein;
+    if (ein && vorher === false) ev = 'druck';
 }
 const t = ev && D.taster[kanal];
 if (!t || !t.ev[ev]) return null;
