@@ -315,32 +315,48 @@
   "y": 320,
   "wires": [
    [
+    "1a724ce2f5cd1609"
+   ]
+  ]
+ },
+ {
+  "id": "1a724ce2f5cd1609",
+  "type": "function",
+  "z": "4b6c87e1d61be1d5",
+  "name": "Register einzeln",
+  "func": "// Nur lesen (FC3): Zeit (x 100 ms), FC-Maske 1-16, Status (0 aus, 1 aktiv, 2 abgelaufen)\nreturn [[['Zeit 0x1000', 0x1000], ['FC-Maske 0x1001', 0x1001], ['Status 0x1006', 0x1006]].map(([topic, address]) =>\n    ({topic, payload: {value: 0, fc: 3, unitid: 1, address, quantity: 1}}))];\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 420,
+  "y": 320,
+  "wires": [
+   [
     "8f2fafa45e289b61"
    ]
   ]
  },
  {
   "id": "8f2fafa45e289b61",
-  "type": "modbus-getter",
+  "type": "modbus-flex-getter",
   "z": "4b6c87e1d61be1d5",
-  "name": "0x1000..0x1002",
+  "name": "Watchdog lesen",
   "showStatusActivities": false,
   "showErrors": true,
   "showWarnings": true,
   "logIOActivities": false,
-  "unitid": "",
-  "dataType": "HoldingRegister",
-  "adr": "4096",
-  "quantity": "3",
   "server": "cca61150671dc959",
   "useIOFile": false,
   "ioFile": "",
   "useIOForPayload": false,
   "emptyMsgOnFail": false,
-  "keepMsgProperties": false,
+  "keepMsgProperties": true,
   "delayOnStart": false,
   "startDelayTime": "",
-  "x": 420,
+  "x": 610,
   "y": 320,
   "wires": [
    [
@@ -357,12 +373,12 @@
   "active": true,
   "tosidebar": true,
   "console": false,
-  "tostatus": true,
-  "complete": "payload",
-  "targetType": "msg",
-  "statusVal": "payload",
+  "tostatus": false,
+  "complete": "topic & ' = ' & payload[0]",
+  "targetType": "jsonata",
+  "statusVal": "",
   "statusType": "auto",
-  "x": 640,
+  "x": 800,
   "y": 320,
   "wires": []
  },
@@ -581,32 +597,48 @@
   "y": 620,
   "wires": [
    [
+    "2e5b6a039e2fa784"
+   ]
+  ]
+ },
+ {
+  "id": "2e5b6a039e2fa784",
+  "type": "function",
+  "z": "4b6c87e1d61be1d5",
+  "name": "Register einzeln",
+  "func": "// Nur lesen (FC3): Zeit (x 100 ms), FC-Maske 1-16, Status (0 aus, 1 aktiv, 2 abgelaufen)\nreturn [[['Zeit 0x1000', 0x1000], ['FC-Maske 0x1001', 0x1001], ['Status 0x1006', 0x1006]].map(([topic, address]) =>\n    ({topic, payload: {value: 0, fc: 3, unitid: 1, address, quantity: 1}}))];\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 420,
+  "y": 620,
+  "wires": [
+   [
     "4bc51283fc303bd6"
    ]
   ]
  },
  {
   "id": "4bc51283fc303bd6",
-  "type": "modbus-getter",
+  "type": "modbus-flex-getter",
   "z": "4b6c87e1d61be1d5",
-  "name": "0x1000..0x1002",
+  "name": "Watchdog lesen",
   "showStatusActivities": false,
   "showErrors": true,
   "showWarnings": true,
   "logIOActivities": false,
-  "unitid": "",
-  "dataType": "HoldingRegister",
-  "adr": "4096",
-  "quantity": "3",
   "server": "0834d219784f947c",
   "useIOFile": false,
   "ioFile": "",
   "useIOForPayload": false,
   "emptyMsgOnFail": false,
-  "keepMsgProperties": false,
+  "keepMsgProperties": true,
   "delayOnStart": false,
   "startDelayTime": "",
-  "x": 420,
+  "x": 610,
   "y": 620,
   "wires": [
    [
@@ -623,12 +655,12 @@
   "active": true,
   "tosidebar": true,
   "console": false,
-  "tostatus": true,
-  "complete": "payload",
-  "targetType": "msg",
-  "statusVal": "payload",
+  "tostatus": false,
+  "complete": "topic & ' = ' & payload[0]",
+  "targetType": "jsonata",
+  "statusVal": "",
   "statusType": "auto",
-  "x": 640,
+  "x": 800,
   "y": 620,
   "wires": []
  },

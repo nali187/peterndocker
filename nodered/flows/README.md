@@ -16,7 +16,7 @@ mit NEXTos erlaubt (CLAUDE.md: nie zwei schreibende Master).
 | Taster-Ereignisse | – | – | `…/diN/event` `{"event_type":"kurz|lang|lang_ende"}`, `…/diN/halten` (ms) |
 | Ausgänge (Rücklesen) | FC1 ab 512 (0x200) | 500 ms | `…/doN` ON/OFF (retain) |
 | PT1000 | FC4 ab 0 | 10 s | `…/aiN` °C inkl. Offset, `…/aiN/roh` |
-| Watchdog-Konfig | FC3 0x1000–0x1002 | nur per Knopf | Debug-Seitenleiste |
+| Watchdog-Konfig | FC3 0x1000, 0x1001, 0x1006 einzeln | nur per Knopf | Debug-Seitenleiste |
 
 Ereignisse gibt es nur für Taster. Kontakte (Fenster, Tür) liefern nur den Zustand.
 Fensterkontakte (K53.7–K54.8 außer Tür K54.2): In MQTT gilt ON = geschlossen, OFF = offen (Rohwert). HA zeigt sie als
@@ -85,4 +85,7 @@ in NEXT, erscheint das als Abweichung.
 **Annahmen** (der Export nennt nur Ziele, nicht Start/Stopp):
 - Taste 1 = ein bzw. nächste Szene, Taste 2 = aus und Szenenfolge zurücksetzen.
 - `licht_ein` = 100 %, `licht_szene_ein` = Einschalt-Helligkeit aus `parameters_referenz.md`.
-- K1/K2 Kurzdruck: Stufen 90 → 50 → 20 %. Dimmen: 0–100 % in 4 s, Untergrenze 5 %.
+- Dimmen: 0–100 % in 4 s, Untergrenze 5 %.
+
+Kinderzimmer K1/K2: Kurzdruck schaltet immer 100 % (Paul 2026-12-27). Stufen lassen sich später in
+`tools/licht_logik.js` unter `stufen` ergänzen.

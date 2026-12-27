@@ -165,7 +165,7 @@
 ### Kinderzimmer 1 [K1]
 | Taster | Event | Aktion | ✓ | Korrektur |
 |---|---|---|---|---|
-| K1-B links | kurz_1 | sequenz → K1 Impulsesequence [K1 Licht Decke dimm-schritt] |  |  |
+| K1-B links | kurz_1 | sequenz → K1 Impulsesequence [K1 Licht Decke dimm-schritt] | ✓ | 2026-12-27 (Paul): schaltet immer 100 %, Stufen entfallen vorerst. |
 |  | kurz_2 | sequenz → K1 Impulsesequence [K1 Licht Decke dimm-schritt]; licht_aus → K1 Licht Decke |  |  |
 |  | lang_1 | licht_heller → K1 Licht Decke |  |  |
 |  | lang_2 | licht_dunkler → K1 Licht Decke |  |  |
@@ -175,7 +175,7 @@
 |  | lang_1 | raffstore_lamelle_auf → K1 Raff SO; raffstore_lamelle_auf → K1 Raff SW |  |  |
 |  | lang_2 | raffstore_lamelle_ab → K1 Raff SO; raffstore_lamelle_ab → K1 Raff SW |  |  |
 |  | lang_stop | raffstore_stop → K1 Raff SO; raffstore_stop → K1 Raff SW |  |  |
-| K1-H links | kurz_1 | sequenz → K1 Impulsesequence [K1 Licht Decke dimm-schritt] |  |  |
+| K1-H links | kurz_1 | sequenz → K1 Impulsesequence [K1 Licht Decke dimm-schritt] | ✓ | 2026-12-27 (Paul): schaltet immer 100 %, Stufen entfallen vorerst. |
 |  | kurz_2 | sequenz → K1 Impulsesequence [K1 Licht Decke dimm-schritt]; licht_aus → K1 Licht Decke |  |  |
 |  | lang_1 | licht_heller → K1 Licht Decke |  |  |
 |  | lang_2 | licht_dunkler → K1 Licht Decke |  |  |
@@ -189,7 +189,7 @@
 ### Kinderzimmer 2 [K2]
 | Taster | Event | Aktion | ✓ | Korrektur |
 |---|---|---|---|---|
-| K2 B links | kurz_1 | sequenz → K2 Impulsesequence [K2 Dimlight dimm-schritt] |  |  |
+| K2 B links | kurz_1 | sequenz → K2 Impulsesequence [K2 Dimlight dimm-schritt] | ✓ | 2026-12-27 (Paul): schaltet immer 100 %, Stufen entfallen vorerst. |
 |  | kurz_2 | licht_aus → K2 Dimlight; sequenz → K2 Impulsesequence [K2 Dimlight dimm-schritt] |  |  |
 |  | lang_1 | licht_heller → K2 Dimlight |  |  |
 |  | lang_2 | licht_dunkler → K2 Dimlight |  |  |
@@ -199,7 +199,7 @@
 |  | lang_1 | raffstore_lamelle_auf → K2 Raff S |  |  |
 |  | lang_2 | raffstore_lamelle_ab → K2 Raff S |  |  |
 |  | lang_stop | raffstore_stop → K2 Raff S |  |  |
-| K2 H links | kurz_1 | sequenz → K2 Impulsesequence [K2 Dimlight dimm-schritt] |  |  |
+| K2 H links | kurz_1 | sequenz → K2 Impulsesequence [K2 Dimlight dimm-schritt] | ✓ | 2026-12-27 (Paul): schaltet immer 100 %, Stufen entfallen vorerst. |
 |  | kurz_2 | licht_aus → K2 Dimlight; sequenz → K2 Impulsesequence [K2 Dimlight dimm-schritt] |  |  |
 |  | lang_1 | licht_heller → K2 Dimlight |  |  |
 |  | lang_2 | licht_dunkler → K2 Dimlight |  |  |
