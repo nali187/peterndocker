@@ -14,6 +14,7 @@ Persistente Daten unter `/srv/docker/<stack>`. Aufbau nach dem Muster von
 | Umbau der Stacks Dez 2026 (Deploy-Reihenfolge) | `docs/umbau-2026-12.md` |
 | Backup | `backup/README.md` |
 | Browser-SSH einrichten | `docs/browser-ssh.md` |
+| Trockenlauf aufzeichnen, Bericht, Lesezugriff für Claude | `docs/trockenlauf.md` |
 
 ## Architektur
 

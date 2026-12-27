@@ -21,6 +21,8 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
       # Lese-Passwort der Rolle "grafana" in TimescaleDB (= GRAFANA_DB_PASSWORD im Stack timescaledb)
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+      # Rolle "claude_ro", optional bis zur Einrichtung (docs/trockenlauf.md)
+      CLAUDE_DB_PASSWORD: ${CLAUDE_DB_PASSWORD:-}
       TZ: Europe/Vienna
     ports:
       - "3000:3000"
