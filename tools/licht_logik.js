@@ -6,7 +6,7 @@ const D = __DATEN__;
 const P = {
     pruef_ms: 4000,        // so lange darf NEXTos nach der letzten Aenderung brauchen
     dimm_takt_ms: 200, dimm_schritt: 5, dimm_min: 5,   // ANNAHME: 0-100 % in 4 s
-    stufen: [90, 50, 20],  // ANNAHME: Dimm-Schritte K1/K2 (im Export nicht aufgeloest)
+    stufen: [100],         // K1/K2 Kurzdruck: derzeit nur 100 % (Paul 2026-12-27). Spaeter erweiterbar, z. B. [100, 50, 20]
 };
 const B = 'haus/trocken/licht/';
 const S = context.get('s') || {soll: {}, ist: {}, seq: {}, zeit: {}, pruef: {}, dimm: {}, ok: 0, abw: 0};

@@ -51,6 +51,12 @@ def slug(s):
     return re.sub(r"_+", "_", s)
 
 
+WATCHDOG = r"""// Nur lesen (FC3): Zeit (x 100 ms), FC-Maske 1-16, Status (0 aus, 1 aktiv, 2 abgelaufen)
+return [[['Zeit 0x1000', 0x1000], ['FC-Maske 0x1001', 0x1001], ['Status 0x1006', 0x1006]].map(([topic, address]) =>
+    ({topic, payload: {value: 0, fc: 3, unitid: 1, address, quantity: 1}}))];
+"""
+
+
 def nid(*parts):
     return hashlib.sha1("|".join(map(str, parts)).encode()).hexdigest()[:16]
 
@@ -258,22 +264,24 @@ def flow(rows, count):
                 "libs": [], "x": 450, "y": y, "wires": [[mqtt_out]],
             })
             y += 60
-        # Einmal-Abfrage der Watchdog-Konfiguration (FC3, nur lesen): 0x1000 Zeit, 0x1001/0x1002 FC-Maske
-        wi, wg, wd = nid("wdinj", key), nid("wdget", key), nid("wddbg", key)
+        # Einmal-Abfrage des Koppler-Watchdogs (FC3, nur lesen). WAGO erlaubt hier nur 1 Register je Zugriff,
+        # ein Block 0x1000..0x1002 wird mit "Illegal data address" abgelehnt.
+        wi, wf, wg, wd = nid("wdinj", key), nid("wdfn", key), nid("wdget", key), nid("wddbg", key)
         nodes.append({"id": wi, "type": "inject", "z": tab, "name": f"{key}: Watchdog-Konfig lesen",
-                      # Ohne msg.payload verwirft modbus-getter die Nachricht stillschweigend.
                       "props": [{"p": "payload"}], "payload": "", "payloadType": "date",
-                      "repeat": "", "once": False, "topic": "", "x": 190, "y": y, "wires": [[wg]]})
-        nodes.append({"id": wg, "type": "modbus-getter", "z": tab, "name": "0x1000..0x1002",
+                      "repeat": "", "once": False, "topic": "", "x": 190, "y": y, "wires": [[wf]]})
+        nodes.append({"id": wf, "type": "function", "z": tab, "name": "Register einzeln", "func": WATCHDOG,
+                      "outputs": 1, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [],
+                      "x": 420, "y": y, "wires": [[wg]]})
+        nodes.append({"id": wg, "type": "modbus-flex-getter", "z": tab, "name": "Watchdog lesen",
                       "showStatusActivities": False, "showErrors": True, "showWarnings": True, "logIOActivities": False,
-                      "unitid": "", "dataType": "HoldingRegister", "adr": "4096", "quantity": "3", "server": client,
-                      "useIOFile": False, "ioFile": "", "useIOForPayload": False, "emptyMsgOnFail": False,
-                      "keepMsgProperties": False, "delayOnStart": False, "startDelayTime": "",
-                      "x": 420, "y": y, "wires": [[wd], []]})
+                      "server": client, "useIOFile": False, "ioFile": "", "useIOForPayload": False,
+                      "emptyMsgOnFail": False, "keepMsgProperties": True, "delayOnStart": False, "startDelayTime": "",
+                      "x": 610, "y": y, "wires": [[wd], []]})
         nodes.append({"id": wd, "type": "debug", "z": tab, "name": f"{key} Watchdog", "active": True,
-                      "tosidebar": True, "console": False, "tostatus": True, "complete": "payload",
-                      "targetType": "msg", "statusVal": "payload", "statusType": "auto",
-                      "x": 640, "y": y, "wires": []})
+                      "tosidebar": True, "console": False, "tostatus": False,
+                      "complete": "topic & ' = ' & payload[0]", "targetType": "jsonata", "statusVal": "", "statusType": "auto",
+                      "x": 800, "y": y, "wires": []})
         y += 80
 
     # HA-Discovery

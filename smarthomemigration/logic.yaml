@@ -373,11 +373,11 @@ taster:
       kurz_1:
         - aktion: sequenz
           ziel: K1 Impulsesequence
-          effekt: ["K1 Licht Decke dimm-schritt"]
+          effekt: ["K1 Licht Decke dimm-schritt"]  # 2026-12-27 Paul: immer 100 %, Stufen entfallen vorerst
       kurz_2:
         - aktion: sequenz
           ziel: K1 Impulsesequence
-          effekt: ["K1 Licht Decke dimm-schritt"]
+          effekt: ["K1 Licht Decke dimm-schritt"]  # 2026-12-27 Paul: immer 100 %, Stufen entfallen vorerst
         - { aktion: licht_aus, ziel: K1 Licht Decke }
   - name: K1-B rechts
     raum: "Kinderzimmer 1 [K1]"
@@ -406,11 +406,11 @@ taster:
       kurz_1:
         - aktion: sequenz
           ziel: K1 Impulsesequence
-          effekt: ["K1 Licht Decke dimm-schritt"]
+          effekt: ["K1 Licht Decke dimm-schritt"]  # 2026-12-27 Paul: immer 100 %, Stufen entfallen vorerst
       kurz_2:
         - aktion: sequenz
           ziel: K1 Impulsesequence
-          effekt: ["K1 Licht Decke dimm-schritt"]
+          effekt: ["K1 Licht Decke dimm-schritt"]  # 2026-12-27 Paul: immer 100 %, Stufen entfallen vorerst
         - { aktion: licht_aus, ziel: K1 Licht Decke }
   - name: K1-H rechts
     raum: "Kinderzimmer 1 [K1]"
@@ -437,14 +437,14 @@ taster:
         - { aktion: licht_aus, ziel: K2 Dimlight }
         - aktion: sequenz
           ziel: K2 Impulsesequence
-          effekt: ["K2 Dimlight dimm-schritt"]
+          effekt: ["K2 Dimlight dimm-schritt"]  # 2026-12-27 Paul: immer 100 %, Stufen entfallen vorerst
       lang_1: { aktion: licht_heller, ziel: K2 Dimlight }
       lang_2: { aktion: licht_dunkler, ziel: K2 Dimlight }
       lang_stop: { aktion: licht_dim_stop, ziel: K2 Dimlight }
       kurz_1:
         - aktion: sequenz
           ziel: K2 Impulsesequence
-          effekt: ["K2 Dimlight dimm-schritt"]
+          effekt: ["K2 Dimlight dimm-schritt"]  # 2026-12-27 Paul: immer 100 %, Stufen entfallen vorerst
   - name: K2 B rechts
     raum: "Kinderzimmer 2 [K2]"
     events:
@@ -463,11 +463,11 @@ taster:
         - { aktion: licht_aus, ziel: K2 Dimlight }
         - aktion: sequenz
           ziel: K2 Impulsesequence
-          effekt: ["K2 Dimlight dimm-schritt"]
+          effekt: ["K2 Dimlight dimm-schritt"]  # 2026-12-27 Paul: immer 100 %, Stufen entfallen vorerst
       kurz_1:
         - aktion: sequenz
           ziel: K2 Impulsesequence
-          effekt: ["K2 Dimlight dimm-schritt"]
+          effekt: ["K2 Dimlight dimm-schritt"]  # 2026-12-27 Paul: immer 100 %, Stufen entfallen vorerst
   - name: K2 H rechts
     raum: "Kinderzimmer 2 [K2]"
     events:
