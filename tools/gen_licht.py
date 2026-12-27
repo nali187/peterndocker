@@ -16,9 +16,8 @@ from gen_lesespiegel import KOPPLER, ROOT, SSOT, nid, read_csv, slug
 
 OUT = ROOT / "nodered/flows/licht_trocken.json"
 BROKER = "mqtt_broker_mosquitto"
-# Ohne Taster bzw. per Bewegung/Lux geschaltet: Abweichungen dort sind zu erwarten, zaehlen nicht.
-AUTOMATIK = {"[A] Tor Dimlight", "[A] Eingang Dimlight", "[A] Esszimmer Dimlight", "[A] Terrasse L.R. Dimlight",
-             "WCö Dimlight", "WZ Licht Gang", "VR Dimlight"}
+# Per Bewegung/Lux geschaltet und noch nicht abgebildet: Abweichungen dort sind zu erwarten, zaehlen nicht.
+AUTOMATIK = {"[A] Tor Dimlight", "[A] Eingang Dimlight", "[A] Esszimmer Dimlight", "[A] Terrasse L.R. Dimlight"}
 
 # Am Trockenlauf beobachtet (2026-12-27): NEXTos laesst diese Lichter beim Einschalten der Gruppe aus.
 PRESET_OHNE = {"KÜ Dimlight group": ["KÜ Spot Decke"]}
@@ -103,6 +102,17 @@ def taster_tabelle(logic, lichter, gruppen, szenen):
     return tab
 
 
+def melder_tabelle(logic, lichter):
+    tab = {}
+    for m in logic["umwelt_automatik"]["innenlicht_automatik"]:
+        if m["licht"] not in lichter or m["art"] not in ("bewegung", "kontakt"):
+            sys.exit(f"innenlicht_automatik: ungueltiger Eintrag {m}")
+        modul, kanal = m["eingang"].split(".")
+        tab[io_topic("Verteiler " + m["verteiler"], modul, "di", kanal)] = {
+            "licht": m["licht"], "art": m["art"], "nachlauf_s": m["nachlauf_s"]}
+    return tab
+
+
 def flow(daten):
     tab = nid("tab", "licht_trocken")
     fn, out, inj, disc = nid("licht", "fn"), nid("licht", "out"), nid("licht", "inj"), nid("licht", "disc")
@@ -162,6 +172,7 @@ def main():
              "preset_ohne": PRESET_OHNE,
              "relais_slug": {r: slug(" ".join(n)) for r, n in relais.items()},
              "automatik": [r for r, n in relais.items() if AUTOMATIK & set(n)],
+             "melder": melder_tabelle(logic, lichter),
              "taster": taster_tabelle(logic, lichter, gruppen, szenen)}
     OUT.write_text(json.dumps(flow(daten), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(lichter)} Lichter, {len(gruppen)} Gruppen, {len(szenen)} Szenen, {len(relais)} Relais, "

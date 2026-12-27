@@ -1312,6 +1312,12 @@ umwelt_automatik:
     - { name: "[A] Eingang Bewegung", eingang: K53.6, verteiler: Garage }
     - { name: "[A] Tor Bewegung", eingang: K54.16, verteiler: Garage }
 
+  innenlicht_automatik:   # aus der Aufzeichnung gemessen 2026-12-27, tagsueber; im Export nur als "ON/OFF delay" sichtbar
+    # bewegung: jeder Impuls schaltet ein und startet den Nachlauf neu. kontakt: an solange ON, Nachlauf ab OFF.
+    - { licht: VR Dimlight, eingang: K53.3, verteiler: Garage, art: bewegung, nachlauf_s: 60 }     # 6 Messungen, NEXTos 62,0-62,6 s
+    - { licht: WZ Licht Gang, eingang: K8.4, verteiler: Wohnung, art: bewegung, nachlauf_s: 120 }  # 10 von 11 Messungen, NEXTos 122,0-122,5 s
+    - { licht: WCö Dimlight, eingang: K14.2, verteiler: Wohnung, art: kontakt, nachlauf_s: 20 }    # nur 1 Messung (20,3 s)
+
   aussenlicht_bewegung:
     beschreibung: "Aussenlicht schaltet nur bei Bewegung UND Daemmerung (Lux-Schwelle 25/26)"
     schwellwerte_lux: { lowerbound: 25, upperbound: 26 }
