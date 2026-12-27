@@ -1,5 +1,7 @@
 # Node-RED: Modbus TCP zu den Wagos, Taster-Logik, DMX, RS485-Zaehler.
-# - Einziger Besitzer des USB-RS485-Adapters. Kein anderer Container darf ihn mappen.
+# - Einziger Besitzer der USB-RS485-Adapter. Kein anderer Container darf sie mappen.
+# - Adapter 1 = Zählerbus, Adapter 2 = Wetterstation. Bewusst nicht unter "devices:", denn damit
+#   startet der Container nicht, sobald ein Adapter fehlt. So läuft Node-RED weiter und verbindet neu.
 # - Zaehlerwerte -> MQTT haus/zaehler/<zaehler> (Vertrag in telegraf/telegraf.conf).
 # - Image gepinnt. Vor einem Major-Update (z. B. 5 -> 6) Flows exportieren.
 name: nodered
@@ -20,12 +22,16 @@ services:
       - dialout
     ports:
       - "1880:1880"
-    devices:
-      - /dev/serial/by-id/usb-1a86_USB_Single_Serial_5A99022710-if00:/dev/ttyRS485
+    device_cgroup_rules:
+      - "c 166:* rw"   # nur USB-Seriell (ttyACM), sonst keine Host-Geräte
     environment:
       - TZ=Europe/Vienna
+      - RS485_ZAEHLER=/host-dev/serial/by-id/usb-1a86_USB_Single_Serial_5A99022710-if00
+      # Portainer-Variable, sobald der zweite Adapter steckt: /host-dev/serial/by-id/<Name>
+      - RS485_WETTER=${RS485_WETTER:-/host-dev/adapter-2-fehlt}
     volumes:
       - /srv/docker/nodered/data:/data
+      - /dev:/host-dev:ro
     networks:
       - homelab
 

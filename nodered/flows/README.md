@@ -89,3 +89,34 @@ in NEXT, erscheint das als Abweichung.
 
 Kinderzimmer K1/K2: Kurzdruck schaltet immer 100 % (Paul 2026-12-27). Stufen lassen sich später in
 `tools/licht_logik.js` unter `stufen` ergänzen.
+
+## wetterstation.json – Elsner P03/3-RS485 basic (nur mithören)
+
+Generiert mit `python3 tools/gen_wetter.py`. Die Station sendet jede Sekunde ein Telegramm mit Prüfsumme.
+Der Flow hat keinen seriellen Ausgang und sendet nie auf den Bus, NEXTos kann parallel weiterlesen.
+
+| Topic | Inhalt |
+|---|---|
+| `haus/wetter/station` | JSON alle 10 s, bei Wechsel von Regen oder Dämmerung sofort (retain) |
+| `haus/wetter/status` | `online` / `offline` (kein gültiges Telegramm seit 10 s) |
+
+In Node-RED steht zusätzlich jede Sekunde `global.wetter` bereit (für Windalarm und Außenlicht).
+Wer das benutzt, muss das Alter über `zeit` prüfen, sonst rechnet er bei einem Ausfall mit alten Werten.
+Tageslicht endet bei 999 lx, darüber gelten die Sonnenwerte in Schritten von 1000 lx.
+
+**Lokal getestet (2026-12-27)** mit den echten Images von Node-RED und Mosquitto an einer simulierten Station:
+Messwerte, defektes Telegramm, Ausfall, Adapter fehlt beim Start, Adapter später angesteckt.
+Am Pi und in Home Assistant **ungetestet**.
+
+### Einrichten, sobald Adapter 2 da ist
+
+1. Adapter 2 am Pi anstecken, dann `ls -l /dev/serial/by-id/`. Es müssen **zwei** Einträge erscheinen.
+   Bei nur einem haben beide Adapter dieselbe Seriennummer: melden, nicht weitermachen.
+2. A und B parallel zur Wetterstation anklemmen (next.controller Klemme 3 = A, 2 = B) und prüfen:
+   `sudo python3 tools/rs485_test.py elsner --port /dev/serial/by-id/<Name von Adapter 2>` → „EMPFANG OK“.
+3. Portainer → Stack `nodered` → Variable `RS485_WETTER` = `/host-dev/serial/by-id/<Name von Adapter 2>`
+   → Pull and redeploy (Node-RED startet neu).
+4. Node-RED → Palette verwalten → Installieren: `node-red-node-serialport` (getestet mit 2.1.1).
+5. `wetterstation.json` importieren, Deploy. Der Broker `mosquitto` ist schon vorhanden.
+6. Prüfen: „Telegramm prüfen“ zeigt nach 10 s einen grünen Punkt, HA zeigt unter MQTT das Gerät „Wetterstation“.
+   „Telegramme je 10 s“ sollte 9–10 sein, „Verworfene Byte“ nicht laufend steigen.
