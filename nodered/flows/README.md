@@ -150,3 +150,30 @@ nur lokal im echten Node-RED-Image an simuliertem Verkehr, am Pi und in Home Ass
    In HA erscheinen unter MQTT „Hauptzähler“, „Zähler Heizung“ und „Zähler Warmwasser“.
 
 Läuft der Flow, `rs485_test.py` nicht mehr am selben Adapter starten: Beide würden sich die Daten gegenseitig wegnehmen.
+
+## musik.json – Tutondo-Zentrale (sendet UDP)
+
+Generiert mit `python3 tools/gen_musik.py` aus `logic.yaml`, `master_taster.csv` und `tools/musik_logik.js`.
+Protokoll und Teststand: `docs/tutondo.md`. Bedienung aus HA wirkt sofort, NEXTos kann parallel laufen.
+**Wandtaster laufen nur im Trockenlauf**, bis `taster_aktiv` auf `true` steht. Vorher würde jeder Druck doppelt wirken.
+
+| Topic | Inhalt |
+|---|---|
+| `haus/aktion/musik` | Befehl `{"zone":2,"befehl":"lauter"}`: `ein`, `aus`, `umschalten`, `lauter`, `leiser`, `quelle_weiter`, `stumm`, `laut`, mit `"wert"`: `lautstaerke` 0–80, `quelle` 0–7. Nicht retained senden |
+| `haus/musik/zone<n>` | `{"ein","stumm","lautstaerke","quelle"}`, Abfrage reihum, je Zone alle 3,6 s (retain) |
+| `haus/musik/status` | `online` / `offline` (keine Antwort seit 10 s) |
+| `haus/trocken/musik/entscheidung` | letzter Musik-Taster und was er auslöst, `gesendet` = true/false |
+
+**Lokal getestet (2026-12-27)** mit den echten Images von Node-RED und Mosquitto, dahinter eine Nachbildung der Zentrale mit den
+am Pi gemessenen Antworten: alle Befehle, ungültige Befehle, Rampe, fehlendes Loslassen, Deploy während der Rampe, Ausfall.
+Der Flow selbst ist am Pi und in Home Assistant **ungetestet**. Keine Änderung am Container nötig.
+
+### Einrichten
+
+1. `musik.json` importieren, Deploy. Der Broker `mosquitto` ist schon vorhanden, keine neuen Paletten.
+2. Prüfen: „Musik-Logik“ zeigt grün „Zentrale antwortet“. HA zeigt unter MQTT neun Geräte „Musik …“.
+3. In HA je einmal testen: Ein/Aus, Lautstärke, Quelle, Stumm. Der Regler muss auf dem neuen Wert bleiben; springt er
+   nach ein paar Sekunden zurück, hat die Zentrale den Befehl nicht übernommen.
+4. Einen Musik-Taster drücken: „Letzter Musik-Taster“ (Gerät „Musik Zentrale“) nennt Taster, Zone und Aktion.
+
+Nach dem Umstieg: Inject „Musik-Einstellungen“ → `taster_aktiv` auf `true`, Deploy. Dort steht auch das Tempo beim Halten.

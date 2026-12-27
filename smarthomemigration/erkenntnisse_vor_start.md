@@ -48,7 +48,7 @@ Garage **K57 Kanal 1** treibt „Wärmepumpe Anheben EIN/AUS" (über einen Signa
 - **Tutondo** (192.168.0.210, UDP Port 53280) — wird von den Wandtastern („L"-/Radio-Tasten) gesteuert. Das ist das primäre Multiroom-System an den Tastern.
 - **Squeezebox** (4 Zonen, .215–.218) — zusätzlich vorhanden.
 
-→ Beim Nachbau: Die Taster-„Radio"-Funktion geht an Tutondo (UDP), nicht an die Squeezebox. HA kann beide nativ, aber es sind zwei getrennte Integrationen.
+→ Beim Nachbau: Die Taster-„Radio"-Funktion geht an Tutondo (UDP), nicht an die Squeezebox. Für Tutondo ist keine HA-Integration bekannt, das läuft über Node-RED und MQTT (`docs/tutondo.md`).
 
 ---
 
