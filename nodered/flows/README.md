@@ -19,6 +19,9 @@ mit NEXTos erlaubt (CLAUDE.md: nie zwei schreibende Master).
 | Watchdog-Konfig | FC3 0x1000–0x1002 | nur per Knopf | Debug-Seitenleiste |
 
 Ereignisse gibt es nur für Taster. Kontakte (Fenster, Tür) liefern nur den Zustand.
+Fensterkontakte (K53.7–K54.8 außer Tür K54.2): In MQTT gilt ON = geschlossen, OFF = offen (Rohwert). HA zeigt sie als
+„Offen“/„Geschlossen“ (Discovery dreht die Werte). Getestet ist K54.8, die übrigen sind angenommen.
+Tür-/Torkontakte bleiben An/Aus, bis ihre Polarität geprüft ist.
 Schwellen (lang ab 300 ms, halten ab 500 ms, alle 250 ms) stehen im Inject
 „Taster-Einstellungen“ und sind dort änderbar.
 
