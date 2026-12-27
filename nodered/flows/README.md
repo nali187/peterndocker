@@ -124,3 +124,29 @@ Am Pi und in Home Assistant **ungetestet**.
 5. `wetterstation.json` importieren, Deploy. Der Broker `mosquitto` ist schon vorhanden.
 6. Prüfen: „Telegramm prüfen“ zeigt nach 10 s einen grünen Punkt, HA zeigt unter MQTT das Gerät „Wetterstation“.
    „Telegramme je 10 s“ sollte 9–10 sein, „Verworfene Byte“ nicht laufend steigen.
+
+## zaehler_mithoeren.json – 3x Schneider iEM3155 (nur mithören)
+
+Generiert mit `python3 tools/gen_zaehler.py`. NEXTos fragt die Zähler ab, der Flow liest Fragen und Antworten
+mit. Er hat keinen seriellen Ausgang und sendet nie. **Nach dem Umstieg kommen keine Werte mehr**, dann muss
+Node-RED selbst abfragen.
+
+| Topic | Inhalt |
+|---|---|
+| `haus/zaehler/heizung`, `…/hauptzaehler`, `…/warmwasser` | JSON alle 10 s: Leistung, Strom (alle 10 s frisch), Energie, Spannung (alle 60 s frisch). Nicht retained |
+| `haus/zaehler/<name>/status` | `online` / `offline` (Leistung älter als 60 s oder Energie älter als 5 min) |
+
+Telegraf schreibt die Werte von selbst nach `raw.zaehler`.
+
+**Getestet:** Mithören am echten Bus mit `rs485_test.py mithoeren` (2026-12-27, 0 Byte unlesbar). Der Flow selbst lief
+nur lokal im echten Node-RED-Image an simuliertem Verkehr, am Pi und in Home Assistant ist er **ungetestet**.
+
+### Einrichten
+
+1. Portainer → Stack `nodered` → Pull and redeploy (Node-RED startet neu). Der Zugriff auf den Adapter ändert sich dabei.
+2. Node-RED → Palette verwalten → Installieren: `node-red-node-serialport` (getestet mit 2.1.1).
+3. `zaehler_mithoeren.json` importieren, Deploy. Der Broker `mosquitto` ist schon vorhanden.
+4. Prüfen: Nach spätestens 70 s zeigt „Zählerantworten lesen“ einen grünen Punkt und „3 von 3 online“.
+   In HA erscheinen unter MQTT „Hauptzähler“, „Zähler Heizung“ und „Zähler Warmwasser“.
+
+Läuft der Flow, `rs485_test.py` nicht mehr am selben Adapter starten: Beide würden sich die Daten gegenseitig wegnehmen.
