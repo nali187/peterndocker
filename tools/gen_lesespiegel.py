@@ -367,7 +367,10 @@ for (const r of T) {
             Object.assign(base, {device_class: 'temperature', unit_of_measurement: '°C', state_class: 'measurement'}))});
     } else {
         out.push({topic: 'homeassistant/binary_sensor/' + uid + '/config', retain: true, payload: JSON.stringify(
-            Object.assign(base, {payload_on: 'ON', payload_off: 'OFF'}))});
+            // Fensterkontakt: Eingang ON = geschlossen (K54.8 getestet 2026-12-27). HA-Klasse window: on = offen.
+            Object.assign(base, / Fen Kontakt /.test(r.name)
+                ? {device_class: 'window', payload_on: 'OFF', payload_off: 'ON'}
+                : {payload_on: 'ON', payload_off: 'OFF'}))});
         if (r.rolle === 'taster') {
             out.push({topic: 'homeassistant/event/' + uid + '/config', retain: true, payload: JSON.stringify({
                 name: r.name + ' Ereignis', unique_id: uid + '_event', object_id: r.object_id + '_ereignis',
