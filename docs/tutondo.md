@@ -22,7 +22,8 @@ Zentrale 192.168.0.210, UDP 53280, jeder Befehl sind 3 Byte: `[Befehl, Zone, Wer
 **Am Pi getestet (2026-12-27):** Zustand und Namen aller 9 Zonen lesbar; nächste Quelle, lauter, leiser und aus an Zone 2.
 **An der Anlage ungetestet:** ein, umschalten, Lautstärke setzen, Quelle setzen, stumm/laut.
 
-- Die Zentrale antwortet nur an Port 53280, egal von welchem Port die Frage kam.
+- Die Zentrale antwortet nur an Port 53280, egal von welchem Port die Frage kam. Der Node-RED-Container muss ihn
+  deshalb veröffentlichen. Vermutung: Sie antwortet von einem anderen Absenderport, dann hilft Dockers NAT allein nicht.
 - „Nächste Quelle“ schaltet eine ausgeschaltete Zone ein und lässt die Quelle dabei unverändert.
 - Ein Schritt lauter/leiser sind 3 Einheiten. Übliche Lautstärken liegen zwischen 40 und 65.
 
@@ -38,7 +39,7 @@ python3 tools/tutondo_test.py setzen --zone 2 quelle_weiter
 ```
 
 `lesen` verändert nichts. `setzen` liest vorher und nachher und endet mit `ERGEBNIS: OK` oder `FEHLER`.
-Läuft der Node-RED-Flow, kann das Skript „keine Antwort“ melden, weil beide denselben Port brauchen.
+Seit der Node-RED-Container Port 53280 belegt, meldet das Skript „keine Antwort“. Zum Testen dann den Flow benutzen.
 
 ## Node-RED-Flow
 

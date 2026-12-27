@@ -22,6 +22,7 @@ services:
       - dialout
     ports:
       - "1880:1880"
+      - "53280:53280/udp"   # Antworten der Tutondo-Zentrale, ohne das bleibt der Musik-Flow "offline"
     device_cgroup_rules:
       - "c 166:* rw"   # nur USB-Seriell (ttyACM), sonst keine Host-Geräte
     environment:

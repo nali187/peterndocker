@@ -166,11 +166,13 @@ Protokoll und Teststand: `docs/tutondo.md`. Bedienung aus HA wirkt sofort, NEXTo
 
 **Lokal getestet (2026-12-27)** mit den echten Images von Node-RED und Mosquitto, dahinter eine Nachbildung der Zentrale mit den
 am Pi gemessenen Antworten: alle Befehle, ungültige Befehle, Rampe, fehlendes Loslassen, Deploy während der Rampe, Ausfall.
-Der Flow selbst ist am Pi und in Home Assistant **ungetestet**. Keine Änderung am Container nötig.
+Am Pi kamen ohne veröffentlichten UDP-Port 53280 keine Antworten an (2026-12-27), deshalb steht er in `docker-compose.yml`.
+Mit dem Port ist der Flow am Pi und in Home Assistant noch **ungetestet**.
 
 ### Einrichten
 
-1. `musik.json` importieren, Deploy. Der Broker `mosquitto` ist schon vorhanden, keine neuen Paletten.
+1. Portainer → Stack `nodered` → Pull and redeploy (Node-RED startet neu), damit UDP 53280 offen ist.
+   Danach `musik.json` importieren, Deploy. Der Broker `mosquitto` ist schon vorhanden, keine neuen Paletten.
 2. Prüfen: „Musik-Logik“ zeigt grün „Zentrale antwortet“. HA zeigt unter MQTT neun Geräte „Musik …“.
 3. In HA je einmal testen: Ein/Aus, Lautstärke, Quelle, Stumm. Der Regler muss auf dem neuen Wert bleiben; springt er
    nach ein paar Sekunden zurück, hat die Zentrale den Befehl nicht übernommen.
