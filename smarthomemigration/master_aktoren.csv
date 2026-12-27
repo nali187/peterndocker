@@ -87,4 +87,4 @@ WE Temperature sensor,Temp-Sensor,WAGO-AI,Verteiler Garage,K58,2,AI_1,07500460,,
 PA Temperature sensor,Temp-Sensor,WAGO-AI,Verteiler Garage,K58,3,AI_2,07500460,,,192.168.0.230,FC04,2
 GA Temperature sensor,Temp-Sensor,WAGO-AI,Verteiler Garage,K58,4,AI_3,07500460,,,192.168.0.230,FC04,3
 Glocke,Tueroeffner,WAGO,Verteiler Wohnung,K11,6,DO_5,07501504,,,192.168.0.201,FC01/05,21
-Wärmepumpe Anheben,WP-SGReady,WAGO,Verteiler Garage,K57,1,DO_0,07501504,,Regler:Wärmepumpe Anheben Schwellwertschalter,192.168.0.230,FC01/05,0
+Wärmepumpe Anheben,WP-SGReady,WAGO,Verteiler Garage,K57,1,DO_0,07501504,,Regler:Wärmepumpe Anheben Schwellwertschalter,192.168.0.230,FC01/05,16
