@@ -1,7 +1,7 @@
 # TimescaleDB-Datenquelle nur fuer Claude (Rolle claude_ro, nur lesend), in der EIGENEN
 # Grafana-Organisation "Claude" (orgId 2). Grafana OSS kennt keine Rechte pro Datenquelle.
-# Liegt in spaeter/, weil Grafana ohne diese Organisation nicht startet (org.notFound).
-# Erst nach dem Anlegen nach provisioning/datasources/ verschieben: docs/trockenlauf.md
+# Voraussetzung: Organisation "Claude" mit ID 2 existiert (angelegt 2026-12-27), sonst startet Grafana
+# nicht (org.notFound), auch nach einer Neuinstallation ohne Restore. Ablauf: docs/trockenlauf.md
 apiVersion: 1
 
 datasources:

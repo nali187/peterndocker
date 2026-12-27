@@ -20,7 +20,8 @@ Während Telegraf steht, fehlen Daten.
 Backups enthalten die Daten auch nach den 60 Tagen, bis sie dort ausrotieren.
 
 Lokal getestet (2026-12-27) mit den echten Images von Mosquitto, Telegraf, TimescaleDB und Grafana sowie
-Node-RED gegen simulierte Wagos. Auf dem Pi **ungetestet**.
+Node-RED gegen simulierte Wagos. Etappe 1 läuft auf dem Pi seit 2026-12-27 13:18.
+Etappe 2 ist auf dem Pi **ungetestet**.
 
 ## Etappe 1 – Aufzeichnung starten
 
@@ -43,7 +44,8 @@ Weg wie im Projekt Home: Claude → Cloudflare-Tunnel → Grafana-API → DB-Rol
 **Reihenfolge einhalten**, sonst startet Grafana nicht.
 
 1. Grafana → Administration → General → Organizations → New org: `Claude`. Sie muss **ID 2** haben, sonst melden.
-2. Claude verschiebt `grafana/spaeter/timescaledb-claude.yaml` nach `grafana/provisioning/datasources/` (PR).
+   Erledigt 2026-12-27.
+2. Datenquelle liegt in `grafana/provisioning/datasources/timescaledb-claude.yaml`. Erledigt 2026-12-27.
 3. Bitwarden: Passwort mit 32 Zeichen, nur Buchstaben und Ziffern. Portainer → Stack `grafana` → Variable
    `CLAUDE_DB_PASSWORD` → Pull and redeploy → Container `grafana` neu starten.
 4. Rolle anlegen (zeigt das Passwort nicht an), erwartet `t | t | f`:
@@ -55,7 +57,7 @@ Weg wie im Projekt Home: Claude → Cloudflare-Tunnel → Grafana-API → DB-Rol
    ```
 5. Grafana, Organisation auf `Claude` umschalten → Administration → Users and access → Service accounts:
    `claude-api`, Rolle Viewer, Token erzeugen, in Bitwarden speichern.
-6. Cloudflare: Hostname im Tunnel auf `http://grafana:3000`. **Vorher** eine Access-Anwendung für den Hostnamen
+6. Cloudflare: Hostname `grafanapeter.newfarmer.cc` im Tunnel auf `http://grafana:3000`. **Vorher** eine Access-Anwendung für den Hostnamen
    anlegen: Policy Allow nur Paul, dazu Policy **Service Auth** mit einem Service-Token. So ist die Login-Seite
    nicht öffentlich.
 7. claude.ai → Project settings → Environment → Cloud-Umgebung: Hostname unter Allowed domains, dann über das
