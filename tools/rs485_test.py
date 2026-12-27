@@ -5,6 +5,7 @@
   sudo python3 tools/rs485_test.py elsner   Hört 15 s auf die Wetterstation. Sendet nie.
   sudo python3 tools/rs485_test.py zaehler  Sucht und liest die Schneider iEM3155 (Modbus RTU, nur FC03 = lesen).
                                             NUR wenn NEXTos vom Zählerbus getrennt ist (ein Master pro Bus).
+  sudo python3 tools/rs485_test.py mithoeren  Zeigt 60 s lang, was NEXTos von den Zählern abfragt. Sendet nie.
 
 "senden" und "zaehler" hören zuerst mit und brechen ab, wenn auf dem Bus schon jemand sendet.
 
@@ -193,11 +194,96 @@ def zaehler(fd):
     return 1
 
 
+# Registernummer laut Schneider-Handbuch: Name, Anzahl Register, Format, Einheit
+BEKANNT = {
+    3028: ("Spannung L1", 2, ">f", "V"), 3030: ("Spannung L2", 2, ">f", "V"), 3032: ("Spannung L3", 2, ">f", "V"),
+    3054: ("Leistung L1", 2, ">f", "kW"), 3056: ("Leistung L2", 2, ">f", "kW"), 3058: ("Leistung L3", 2, ">f", "kW"),
+    3060: ("Leistung gesamt", 2, ">f", "kW"), 3110: ("Frequenz", 2, ">f", "Hz"),
+    3204: ("Energie Bezug", 4, ">q", "Wh"), 3208: ("Energie Lieferung", 4, ">q", "Wh"),
+    45100: ("Energie Bezug (Float)", 2, ">f", "Wh laut Handbuch"),
+}
+
+
+def zerlegen(puffer, fertig):
+    """Zerlegt mitgehörten Modbus-RTU-Verkehr. Liefert Telegramme, Rest und Zahl der unlesbaren Byte."""
+    gefunden, i, unlesbar = [], 0, 0
+    while len(puffer) - i >= 5:
+        rest = puffer[i:]
+        if rest[1] in (3, 4):
+            if len(rest) >= 8 and crc16(rest[:6]) == rest[6:8]:
+                gefunden.append(("anfrage", rest[0], struct.unpack(">HH", rest[2:6])))
+                i += 8
+                continue
+            n = 5 + rest[2]
+            if len(rest) >= n and rest[2] and crc16(rest[:n - 2]) == rest[n - 2:n]:
+                gefunden.append(("antwort", rest[0], rest[3:n - 2]))
+                i += n
+                continue
+            if len(rest) < max(8, n) and not fertig:
+                break
+        i += 1
+        unlesbar += 1
+    return gefunden, puffer[i:], unlesbar
+
+
+def werte(start, daten):
+    """Bekannte Größen, die vollständig im gelesenen Bereich liegen."""
+    aus = []
+    for reg, (name, n, fmt, einheit) in BEKANNT.items():
+        o = 2 * (reg - start)
+        if o >= 0 and o + 2 * n <= len(daten):
+            v = struct.unpack(fmt, daten[o:o + 2 * n])[0]
+            aus.append(f"{name} {v:.3f} {einheit}" if fmt == ">f" else f"{name} {v} {einheit}")
+    return ", ".join(aus) or "Rohwert " + daten[:32].hex(" ")
+
+
+def mithoeren(fd, dauer):
+    einstellen(fd, 19200, "E")
+    print(f"Höre {dauer:.0f} s auf dem Zählerbus mit (19200 8E1), sende nichts ...")
+    beginn = time.monotonic()
+    rest, offen, tabelle, byte, unlesbar, einzeln = b"", None, {}, 0, 0, 0
+    while True:
+        fertig = time.monotonic() - beginn >= dauer
+        if not fertig and select.select([fd], [], [], 0.2)[0]:
+            daten = os.read(fd, 4096)
+            byte += len(daten)
+            rest += daten
+        gefunden, rest, n = zerlegen(rest, fertig)
+        unlesbar += n
+        for art, adresse, inhalt in gefunden:
+            if art == "anfrage":
+                offen = (adresse, inhalt[0] + 1, inhalt[1])
+                tabelle.setdefault(offen, [0, 0, b""])[0] += 1
+            elif offen and offen[0] == adresse and len(inhalt) == 2 * offen[2]:
+                tabelle[offen][1] += 1
+                tabelle[offen][2] = inhalt
+                offen = None
+            else:
+                einzeln += 1
+        if fertig:
+            break
+    for (adresse, start, anzahl), (anfragen, antworten, daten) in sorted(tabelle.items()):
+        print(f"Adresse {adresse} ({ZAEHLER.get(adresse, 'unbekannt')}), Register {start}-{start + anzahl - 1}: "
+              f"{anfragen} Anfragen, {antworten} Antworten")
+        if daten:
+            print("    zuletzt: " + werte(start, daten))
+    print(f"{byte} Byte empfangen, {unlesbar} unlesbar, {einzeln} Antworten ohne passende Anfrage")
+    beantwortet = {a for (a, _, _), z in tabelle.items() if z[1]}
+    if beantwortet >= set(ZAEHLER):
+        print("MITHOEREN OK: Verkehr mit allen drei Zählern lesbar")
+        return 0
+    if byte == 0:
+        print("KEIN EMPFANG: NEXTos fragt gerade nicht ab oder der Adapter ist nicht verbunden")
+    else:
+        print("MITHOEREN UNVOLLSTAENDIG: nicht alle drei Zähler lesbar")
+    return 1
+
+
 def main():
     p = argparse.ArgumentParser(description="USB-RS485-Adapter prüfen")
-    p.add_argument("modus", choices=["senden", "elsner", "zaehler"])
+    p.add_argument("modus", choices=["senden", "elsner", "zaehler", "mithoeren"])
     p.add_argument("--port", default=ADAPTER)
-    p.add_argument("--dauer", type=float, help="Sekunden (senden, elsner)")
+    p.add_argument("--dauer", type=float, help="Sekunden (senden, elsner, mithoeren)")
     a = p.parse_args()
     try:
         fd = oeffnen(a.port)
@@ -209,6 +295,8 @@ def main():
             return senden(fd, a.dauer or 10)
         if a.modus == "zaehler":
             return zaehler(fd)
+        if a.modus == "mithoeren":
+            return mithoeren(fd, a.dauer or 60)
         return elsner(fd, a.dauer or 15)
     except OSError as e:
         print(f"FEHLER während des Tests: {e}")
