@@ -77,9 +77,13 @@ Voraussetzung: Lese-Spiegel läuft (gleicher Broker-Config-Node). Import, Deploy
 In HA: Gerät „Licht-Trockenlauf“ mit vier Sensoren. Nach einer Abweichung übernimmt die Logik den echten
 Zustand, damit sich ein Fehler nicht fortpflanzt.
 
-**Grenzen:** Reine DMX-Lichter lassen sich nicht zurücklesen, dort fehlt der Vergleich. Bewegung/Lux ist noch
-nicht abgebildet, weil die Wetterstation noch nicht angebunden ist. Abweichungen an [A] Tor, [A] Eingang,
-[A] Esszimmer, [A] Terrasse L.R., WCö, WZ Gang und VR werden angezeigt, aber nicht gezählt. Schaltet jemand direkt
+**Automatik innen:** VR Dimlight, WZ Licht Gang und WCö Dimlight schalten per Bewegung bzw. Kontakt mit Nachlauf
+(`innenlicht_automatik` in `logic.yaml`, aus der Aufzeichnung gemessen). Bis zum ersten eigenen Auslöser nach
+einem Deploy steht im Vergleich „Automatik (Anlauf)“, das zählt nicht.
+
+**Grenzen:** Reine DMX-Lichter lassen sich nicht zurücklesen, dort fehlt der Vergleich. Außenlicht nach Bewegung/Lux
+ist noch nicht abgebildet, weil die Wetterstation noch nicht angebunden ist. Abweichungen an [A] Tor, [A] Eingang,
+[A] Esszimmer und [A] Terrasse L.R. werden angezeigt, aber nicht gezählt. Schaltet jemand direkt
 in NEXT, erscheint das als Abweichung.
 
 **Annahmen** (der Export nennt nur Ziele, nicht Start/Stopp):

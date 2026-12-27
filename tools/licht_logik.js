@@ -10,7 +10,7 @@ const P = {
 };
 const B = 'haus/trocken/licht/';
 const S = context.get('s') || {soll: {}, ist: {}, seq: {}, zeit: {}, pruef: {}, dimm: {}, ok: 0, abw: 0};
-S.di = S.di || {};   // Kontext ueberlebt ein Deploy, aeltere Staende kennen di nicht
+S.di = S.di || {}; S.auto = S.auto || {};   // Kontext ueberlebt ein Deploy, aeltere Staende kennen beides nicht
 context.set('s', S);
 
 const sende = (topic, payload, retain) => node.send({topic: B + topic, retain,
@@ -74,10 +74,12 @@ function pruefe(r) {
     delete S.pruef[r];
     if (S.ist[r] === undefined) return;
     const soll = relaisSoll(r), ist = S.ist[r], namen = D.relais[r].join(' / ');
-    const gleich = soll === ist, auto = D.automatik.includes(r);
+    // Melder-Lichter zaehlen erst ab dem ersten eigenen Ausloeser: davor ist ein laufender Nachlauf unbekannt.
+    const anlauf = Object.values(D.melder).some(m => D.lichter[m.licht].relais === r) && !S.auto[r];
+    const gleich = soll === ist, auto = D.automatik.includes(r) || anlauf;
     if (gleich) S.ok++; else if (!auto) S.abw++;
     const e = {zeit: new Date().toISOString(), licht: namen, soll: soll ? 'ein' : 'aus', ist: ist ? 'ein' : 'aus',
-               ergebnis: gleich ? 'gleich' : auto ? 'Automatik (noch nicht abgebildet)' : 'ABWEICHUNG'};
+               ergebnis: gleich ? 'gleich' : anlauf ? 'Automatik (Anlauf)' : auto ? 'Automatik (noch nicht abgebildet)' : 'ABWEICHUNG'};
     sende('vergleich/' + D.relais_slug[r], e, true);
     if (!gleich && !auto) sende('abweichung', e, true);
     sende('zaehler', {gleich: S.ok, abweichung: S.abw}, true);
@@ -88,6 +90,25 @@ function uebernehme(r) {
         const w = S.ist[r] ? (wert(l) || D.lichter[l].preset) : 0;
         if (S.ist[r] && l !== D.relais[r][0] && relaisSoll(r)) continue;
         if (S.soll[l] !== w) { S.soll[l] = w; sende('soll/' + D.lichter[l].slug, w, true); }
+    }
+}
+
+// --- Bewegungsmelder und Kontakte (logic.yaml: innenlicht_automatik) ---
+function melder(m, ein) {
+    if (m.art === 'bewegung' && !ein) return;   // Ende des Impulses ist ohne Bedeutung
+    const l = m.licht;
+    S.auto[D.lichter[l].relais] = true;
+    if (ein) {
+        zeitStopp(l);
+        if (!wert(l)) melde(m.art === 'kontakt' ? 'Kontakt' : 'Bewegung', l + ' ein');   // Verlaengerungen nicht melden
+        setze(l, wert(l) || D.lichter[l].preset);
+    }
+    if (m.art === 'bewegung' || !ein) {         // Nachlauf: Bewegung ab Impulsbeginn, Kontakt ab OFF
+        zeitStopp(l);
+        S.zeit[l] = setTimeout(() => {
+            delete S.zeit[l];
+            if (wert(l)) { setze(l, 0); melde('Nachlauf abgelaufen', l + ' aus'); }
+        }, m.nachlauf_s * 1000);
     }
 }
 
@@ -104,6 +125,11 @@ if (topic.endsWith('/event')) {
     const erst = S.ist[topic] === undefined;
     S.ist[topic] = neu;
     if (erst) uebernehme(topic); else pruefeSpaeter(topic);
+    return null;
+} else if (D.melder[topic]) {
+    const ein = String(msg.payload) === 'ON', vorher = S.di[topic];
+    S.di[topic] = ein;
+    if (vorher !== undefined && vorher !== ein) melder(D.melder[topic], ein);
     return null;
 } else if (D.taster[topic]) {
     // Nur echte Flanke AUS -> EIN. Nicht msg.retain pruefen: bei MQTT 5 ist das auch bei Live-Werten gesetzt.
