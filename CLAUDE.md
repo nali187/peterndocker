@@ -19,7 +19,7 @@ Persistente Daten unter `/srv/docker/<stack>`. Aufbau nach dem Muster von
 ## Architektur
 
 ```
-Wago 750-352 (Modbus TCP) .201 Wohnung / .230 Garage   DIN-ODE Art-Net .205   USB-RS485 (Zähler)
+Wago 750-352 (Modbus TCP) .201 Wohnung / .230 Garage   DIN-ODE Art-Net .205   2x USB-RS485 (Zähler, Wetterstation)
                          └──────────────── Node-RED ────────────────┘
                                               │ MQTT (Mosquitto, Login pflicht)
                        Home Assistant (Host-Netz) ◄─┴─► Telegraf ─► TimescaleDB ─► Grafana
@@ -27,7 +27,9 @@ Wago 750-352 (Modbus TCP) .201 Wohnung / .230 Garage   DIN-ODE Art-Net .205   US
 
 - Node-RED und HA reden **nur über MQTT**. Topics: `haus/aktion/<domain>` (Befehle),
   `haus/zaehler/<zaehler>` (Zählerwerte, JSON, Vertrag in `telegraf/telegraf.conf`).
-- **Node-RED besitzt den RS485-Bus allein.** Kein anderer Container mappt den Adapter.
+- **Node-RED besitzt beide RS485-Adapter allein.** Adapter 1 (5A99022710) = Zählerbus, Adapter 2 = Wetterstation.
+  Zugriff über `/host-dev/serial/by-id/…` (Variablen `RS485_ZAEHLER`, `RS485_WETTER`), damit Node-RED auch ohne Adapter startet.
+- **Zählerbus: vom Pi aus nicht senden, solange NEXTos dort abfragt** (Adapter hängt parallel). An der Wetterstation nie senden.
 - HA läuft mit `network_mode: host` (Discovery). MQTT dort: `127.0.0.1:1883`.
 
 ## Sicherheitsregeln (Hausregelung!)
